@@ -21,7 +21,6 @@ import {
   TestData,
 } from '../../test/common'
 import {
-  avalara_accounts,
   customer_groups,
   discount_engines,
   geocoders,
@@ -30,6 +29,7 @@ import {
   merchants,
   price_lists,
   shipping_methods,
+  tax_calculators,
 } from '../api'
 import type { Market } from '../model'
 
@@ -51,7 +51,7 @@ describe('Markets resource', () => {
       price_list: price_lists.relationship(TestData.id),
       inventory_model: inventory_models.relationship(TestData.id),
       discount_engine: discount_engines.relationship(TestData.id),
-      tax_calculator: avalara_accounts.relationship(TestData.id),
+      tax_calculator: tax_calculators.relationship(TestData.id),
       customer_group: customer_groups.relationship(TestData.id),
       geocoder: geocoders.relationship(TestData.id),
       default_shipping_method: shipping_methods.relationship(TestData.id),
@@ -333,6 +333,25 @@ describe('Markets resource', () => {
   })
   /* relationship.discount_engine stop */
 
+  /* relationship.tax_calculator start */
+  test(resourceType + '.tax_calculator', async () => {
+    const id = TestData.id
+    const params = { fields: { tax_calculators: CommonData.paramsFields } }
+
+    const _intId = cl.addRequestInterceptor((request) => {
+      expect(request.options.method).toBe('GET')
+      checkCommon(request, resourcePath, id, currentAccessToken, 'tax_calculator')
+      checkCommonParams(request, params)
+      return interceptRequest()
+    })
+
+    await markets
+      .tax_calculator(id, params, CommonData.options)
+      .catch(handleError)
+      .finally(() => cl.removeInterceptor('request'))
+  })
+  /* relationship.tax_calculator stop */
+
   /* relationship.customer_group start */
   test(resourceType + '.customer_group', async () => {
     const id = TestData.id
@@ -446,6 +465,25 @@ describe('Markets resource', () => {
       .finally(() => cl.removeInterceptor('request'))
   })
   /* relationship.price_list_schedulers stop */
+
+  /* relationship.order_validation_rules start */
+  test(resourceType + '.order_validation_rules', async () => {
+    const id = TestData.id
+    const params = { fields: { order_validation_rules: CommonData.paramsFields } }
+
+    const _intId = cl.addRequestInterceptor((request) => {
+      expect(request.options.method).toBe('GET')
+      checkCommon(request, resourcePath, id, currentAccessToken, 'order_validation_rules')
+      checkCommonParams(request, params)
+      return interceptRequest()
+    })
+
+    await markets
+      .order_validation_rules(id, params, CommonData.options)
+      .catch(handleError)
+      .finally(() => cl.removeInterceptor('request'))
+  })
+  /* relationship.order_validation_rules stop */
 
   /* relationship.payment_rules start */
   test(resourceType + '.payment_rules', async () => {

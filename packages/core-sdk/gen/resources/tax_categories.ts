@@ -11,24 +11,14 @@ import type {
 } from '@runtime/resource'
 import { ApiResource } from '@runtime/resource'
 import type { Attachment } from './attachments'
-import type { AvalaraAccount, AvalaraAccountType } from './avalara_accounts'
 import type { EventStore } from './event_stores'
-import type { ExternalTaxCalculator, ExternalTaxCalculatorType } from './external_tax_calculators'
-import type { ManualTaxCalculator, ManualTaxCalculatorType } from './manual_tax_calculators'
 import type { Sku, SkuType } from './skus'
-import type { StripeTaxAccount, StripeTaxAccountType } from './stripe_tax_accounts'
-import type { TaxjarAccount, TaxjarAccountType } from './taxjar_accounts'
-import type { VertexAccount, VertexAccountType } from './vertex_accounts'
+import type { TaxCalculator, TaxCalculatorType } from './tax_calculators'
 
 type TaxCategoryType = 'tax_categories'
 type TaxCategoryRel = ResourceRel & { type: TaxCategoryType }
 type SkuRel = ResourceRel & { type: SkuType }
-type AvalaraAccountRel = ResourceRel & { type: AvalaraAccountType }
-type StripeTaxAccountRel = ResourceRel & { type: StripeTaxAccountType }
-type VertexAccountRel = ResourceRel & { type: VertexAccountType }
-type TaxjarAccountRel = ResourceRel & { type: TaxjarAccountType }
-type ManualTaxCalculatorRel = ResourceRel & { type: ManualTaxCalculatorType }
-type ExternalTaxCalculatorRel = ResourceRel & { type: ExternalTaxCalculatorType }
+type TaxCalculatorRel = ResourceRel & { type: TaxCalculatorType }
 
 export type TaxCategorySort = Pick<TaxCategory, 'id' | 'code'> & ResourceSort
 // export type TaxCategoryFilter = Pick<TaxCategory, 'id' | 'code'> & ResourceFilter
@@ -53,14 +43,7 @@ interface TaxCategory extends Resource {
   sku_code?: string | null
 
   sku?: Sku | null
-  tax_calculator?:
-    | AvalaraAccount
-    | StripeTaxAccount
-    | VertexAccount
-    | TaxjarAccount
-    | ManualTaxCalculator
-    | ExternalTaxCalculator
-    | null
+  tax_calculator?: TaxCalculator | null
   attachments?: Attachment[] | null
   event_stores?: EventStore[] | null
 }
@@ -78,13 +61,7 @@ interface TaxCategoryCreate extends ResourceCreate {
   sku_code?: string | null
 
   sku: SkuRel
-  tax_calculator:
-    | AvalaraAccountRel
-    | StripeTaxAccountRel
-    | VertexAccountRel
-    | TaxjarAccountRel
-    | ManualTaxCalculatorRel
-    | ExternalTaxCalculatorRel
+  tax_calculator: TaxCalculatorRel
 }
 
 interface TaxCategoryUpdate extends ResourceUpdate {
@@ -145,6 +122,20 @@ class TaxCategories extends ApiResource<TaxCategory> {
       params,
       options,
     ) as unknown as Sku
+  }
+
+  async tax_calculator(
+    taxCategoryId: string | TaxCategory,
+    params?: QueryParamsRetrieve<TaxCalculator>,
+    options?: ResourcesConfig,
+  ): Promise<TaxCalculator> {
+    const _taxCategoryId = (taxCategoryId as TaxCategory).id || (taxCategoryId as string)
+    return this.resources.fetch<TaxCalculator>(
+      { type: 'tax_calculators' },
+      `tax_categories/${_taxCategoryId}/tax_calculator`,
+      params,
+      options,
+    ) as unknown as TaxCalculator
   }
 
   async attachments(

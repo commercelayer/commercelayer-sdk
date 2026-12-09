@@ -177,6 +177,20 @@ class Promotions extends ApiResource<Promotion> {
     ) as unknown as Market
   }
 
+  async promotion_rules(
+    promotionId: string | Promotion,
+    params?: QueryParamsList<PromotionRule>,
+    options?: ResourcesConfig,
+  ): Promise<ListResponse<PromotionRule>> {
+    const _promotionId = (promotionId as Promotion).id || (promotionId as string)
+    return this.resources.fetch<PromotionRule>(
+      { type: 'promotion_rules' },
+      `promotions/${_promotionId}/promotion_rules`,
+      params,
+      options,
+    ) as unknown as ListResponse<PromotionRule>
+  }
+
   async order_amount_promotion_rule(
     promotionId: string | Promotion,
     params?: QueryParamsRetrieve<OrderAmountPromotionRule>,

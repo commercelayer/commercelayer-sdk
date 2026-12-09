@@ -1,4 +1,4 @@
-import type { QueryParamsList, QueryParamsRetrieve } from '@runtime/query'
+import type { QueryParamsList, QueryParamsRetrieve, QueryParamsRetrieveByType } from '@runtime/query'
 import type {
   ListResponse,
   Resource,
@@ -138,18 +138,7 @@ interface Capture extends Resource {
   formatted_refund_balance?: string | null
 
   order?: Order | null
-  payment_source?:
-    | AdyenPayment
-    | AxervePayment
-    | BraintreePayment
-    | CheckoutComPayment
-    | ExternalPayment
-    | KlarnaPayment
-    | PaypalPayment
-    | SatispayPayment
-    | StripePayment
-    | WireTransfer
-    | null
+  payment_source?: CapturePaymentSource | null
   attachments?: Attachment[] | null
   events?: Event[] | null
   event_stores?: EventStore[] | null
@@ -185,6 +174,19 @@ interface CaptureUpdate extends ResourceUpdate {
   _cancel?: boolean | null
 }
 
+/** A resource that `Capture.payment_source` can hold. */
+type CapturePaymentSource =
+  | AdyenPayment
+  | AxervePayment
+  | BraintreePayment
+  | CheckoutComPayment
+  | ExternalPayment
+  | KlarnaPayment
+  | PaypalPayment
+  | SatispayPayment
+  | StripePayment
+  | WireTransfer
+
 /** @deprecated Deprecated in API version 2026-05. */
 class Captures extends ApiResource<Capture> {
   static readonly TYPE: CaptureType = 'captures' as const
@@ -209,6 +211,20 @@ class Captures extends ApiResource<Capture> {
       params,
       options,
     ) as unknown as Order
+  }
+
+  async payment_source(
+    captureId: string | Capture,
+    params?: QueryParamsRetrieveByType<CapturePaymentSource>,
+    options?: ResourcesConfig,
+  ): Promise<CapturePaymentSource> {
+    const _captureId = (captureId as Capture).id || (captureId as string)
+    return this.resources.fetch<CapturePaymentSource>(
+      { type: 'adyen_payments' },
+      `captures/${_captureId}/payment_source`,
+      params,
+      options,
+    ) as unknown as CapturePaymentSource
   }
 
   async attachments(
@@ -364,4 +380,4 @@ class Captures extends ApiResource<Capture> {
 const instance = new Captures()
 export default instance
 
-export type { Capture, Captures, CaptureType, CaptureUpdate }
+export type { Capture, CapturePaymentSource, Captures, CaptureType, CaptureUpdate }

@@ -1,4 +1,4 @@
-import type { QueryParamsList, QueryParamsRetrieve } from '@runtime/query'
+import type { QueryParamsList, QueryParamsRetrieve, QueryParamsRetrieveByType } from '@runtime/query'
 import type {
   ListResponse,
   Resource,
@@ -106,18 +106,7 @@ interface Void extends Resource {
   additional_data?: Record<string, any> | null
 
   order?: Order | null
-  payment_source?:
-    | AdyenPayment
-    | AxervePayment
-    | BraintreePayment
-    | CheckoutComPayment
-    | ExternalPayment
-    | KlarnaPayment
-    | PaypalPayment
-    | SatispayPayment
-    | StripePayment
-    | WireTransfer
-    | null
+  payment_source?: VoidPaymentSource | null
   attachments?: Attachment[] | null
   events?: Event[] | null
   event_stores?: EventStore[] | null
@@ -136,6 +125,19 @@ interface VoidUpdate extends ResourceUpdate {
   _forward?: boolean | null
 }
 
+/** A resource that `Void.payment_source` can hold. */
+type VoidPaymentSource =
+  | AdyenPayment
+  | AxervePayment
+  | BraintreePayment
+  | CheckoutComPayment
+  | ExternalPayment
+  | KlarnaPayment
+  | PaypalPayment
+  | SatispayPayment
+  | StripePayment
+  | WireTransfer
+
 /** @deprecated Deprecated in API version 2026-05. */
 class Voids extends ApiResource<Void> {
   static readonly TYPE: VoidType = 'voids' as const
@@ -152,6 +154,20 @@ class Voids extends ApiResource<Void> {
       params,
       options,
     ) as unknown as Order
+  }
+
+  async payment_source(
+    voidId: string | Void,
+    params?: QueryParamsRetrieveByType<VoidPaymentSource>,
+    options?: ResourcesConfig,
+  ): Promise<VoidPaymentSource> {
+    const _voidId = (voidId as Void).id || (voidId as string)
+    return this.resources.fetch<VoidPaymentSource>(
+      { type: 'adyen_payments' },
+      `voids/${_voidId}/payment_source`,
+      params,
+      options,
+    ) as unknown as VoidPaymentSource
   }
 
   async attachments(
@@ -238,4 +254,4 @@ class Voids extends ApiResource<Void> {
 const instance = new Voids()
 export default instance
 
-export type { Void, Voids, VoidType, VoidUpdate }
+export type { Void, VoidPaymentSource, Voids, VoidType, VoidUpdate }

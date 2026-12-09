@@ -1,4 +1,4 @@
-import type { QueryParamsList, QueryParamsRetrieve } from '@runtime/query'
+import type { QueryParamsList, QueryParamsRetrieve, QueryParamsRetrieveByType } from '@runtime/query'
 import type {
   ListResponse,
   Resource,
@@ -272,23 +272,7 @@ interface LineItem extends Resource {
   circuit_failure_count?: number | null
 
   order?: Order | null
-  item?:
-    | Sku
-    | Bundle
-    | GiftCard
-    | Shipment
-    | PaymentMethod
-    | Adjustment
-    | DiscountEngineItem
-    | PercentageDiscountPromotion
-    | FreeShippingPromotion
-    | BuyXPayYPromotion
-    | FreeGiftPromotion
-    | FixedPricePromotion
-    | ExternalPromotion
-    | FixedAmountPromotion
-    | FlexPromotion
-    | null
+  item?: LineItemItem | null
   sku?: Sku | null
   bundle?: Bundle | null
   adjustment?: Adjustment | null
@@ -499,6 +483,24 @@ interface LineItemUpdate extends ResourceUpdate {
   tags?: TagRel[] | null
 }
 
+/** A resource that `LineItem.item` can hold. */
+type LineItemItem =
+  | Sku
+  | Bundle
+  | GiftCard
+  | Shipment
+  | PaymentMethod
+  | Adjustment
+  | DiscountEngineItem
+  | PercentageDiscountPromotion
+  | FreeShippingPromotion
+  | BuyXPayYPromotion
+  | FreeGiftPromotion
+  | FixedPricePromotion
+  | ExternalPromotion
+  | FixedAmountPromotion
+  | FlexPromotion
+
 class LineItems extends ApiResource<LineItem> {
   static readonly TYPE: LineItemType = 'line_items' as const
 
@@ -534,6 +536,103 @@ class LineItems extends ApiResource<LineItem> {
       params,
       options,
     ) as unknown as Order
+  }
+
+  async item(
+    lineItemId: string | LineItem,
+    params?: QueryParamsRetrieveByType<LineItemItem>,
+    options?: ResourcesConfig,
+  ): Promise<LineItemItem> {
+    const _lineItemId = (lineItemId as LineItem).id || (lineItemId as string)
+    return this.resources.fetch<LineItemItem>(
+      { type: 'skus' },
+      `line_items/${_lineItemId}/item`,
+      params,
+      options,
+    ) as unknown as LineItemItem
+  }
+
+  async sku(lineItemId: string | LineItem, params?: QueryParamsRetrieve<Sku>, options?: ResourcesConfig): Promise<Sku> {
+    const _lineItemId = (lineItemId as LineItem).id || (lineItemId as string)
+    return this.resources.fetch<Sku>(
+      { type: 'skus' },
+      `line_items/${_lineItemId}/sku`,
+      params,
+      options,
+    ) as unknown as Sku
+  }
+
+  async bundle(
+    lineItemId: string | LineItem,
+    params?: QueryParamsRetrieve<Bundle>,
+    options?: ResourcesConfig,
+  ): Promise<Bundle> {
+    const _lineItemId = (lineItemId as LineItem).id || (lineItemId as string)
+    return this.resources.fetch<Bundle>(
+      { type: 'bundles' },
+      `line_items/${_lineItemId}/bundle`,
+      params,
+      options,
+    ) as unknown as Bundle
+  }
+
+  async adjustment(
+    lineItemId: string | LineItem,
+    params?: QueryParamsRetrieve<Adjustment>,
+    options?: ResourcesConfig,
+  ): Promise<Adjustment> {
+    const _lineItemId = (lineItemId as LineItem).id || (lineItemId as string)
+    return this.resources.fetch<Adjustment>(
+      { type: 'adjustments' },
+      `line_items/${_lineItemId}/adjustment`,
+      params,
+      options,
+    ) as unknown as Adjustment
+  }
+
+  async gift_card(
+    lineItemId: string | LineItem,
+    params?: QueryParamsRetrieve<GiftCard>,
+    options?: ResourcesConfig,
+  ): Promise<GiftCard> {
+    const _lineItemId = (lineItemId as LineItem).id || (lineItemId as string)
+    return this.resources.fetch<GiftCard>(
+      { type: 'gift_cards' },
+      `line_items/${_lineItemId}/gift_card`,
+      params,
+      options,
+    ) as unknown as GiftCard
+  }
+
+  async shipment(
+    lineItemId: string | LineItem,
+    params?: QueryParamsRetrieve<Shipment>,
+    options?: ResourcesConfig,
+  ): Promise<Shipment> {
+    const _lineItemId = (lineItemId as LineItem).id || (lineItemId as string)
+    return this.resources.fetch<Shipment>(
+      { type: 'shipments' },
+      `line_items/${_lineItemId}/shipment`,
+      params,
+      options,
+    ) as unknown as Shipment
+  }
+
+  /**
+   * @deprecated Deprecated in API version 2026-05.
+   */
+  async payment_method(
+    lineItemId: string | LineItem,
+    params?: QueryParamsRetrieve<PaymentMethod>,
+    options?: ResourcesConfig,
+  ): Promise<PaymentMethod> {
+    const _lineItemId = (lineItemId as LineItem).id || (lineItemId as string)
+    return this.resources.fetch<PaymentMethod>(
+      { type: 'payment_methods' },
+      `line_items/${_lineItemId}/payment_method`,
+      params,
+      options,
+    ) as unknown as PaymentMethod
   }
 
   async line_item_options(
@@ -790,4 +889,4 @@ class LineItems extends ApiResource<LineItem> {
 const instance = new LineItems()
 export default instance
 
-export type { LineItem, LineItemCreate, LineItems, LineItemType, LineItemUpdate }
+export type { LineItem, LineItemCreate, LineItemItem, LineItems, LineItemType, LineItemUpdate }

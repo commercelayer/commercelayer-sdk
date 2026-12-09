@@ -223,6 +223,139 @@ describe('LineItems resource', () => {
   })
   /* relationship.order stop */
 
+  /* relationship.item start */
+  test(resourceType + '.item', async () => {
+    const id = TestData.id
+    const params = { fields: { skus: CommonData.paramsFields } }
+
+    const _intId = cl.addRequestInterceptor((request) => {
+      expect(request.options.method).toBe('GET')
+      checkCommon(request, resourcePath, id, currentAccessToken, 'item')
+      checkCommonParams(request, params)
+      return interceptRequest()
+    })
+
+    await line_items
+      .item(id, params, CommonData.options)
+      .catch(handleError)
+      .finally(() => cl.removeInterceptor('request'))
+  })
+  /* relationship.item stop */
+
+  /* relationship.sku start */
+  test(resourceType + '.sku', async () => {
+    const id = TestData.id
+    const params = { fields: { skus: CommonData.paramsFields } }
+
+    const _intId = cl.addRequestInterceptor((request) => {
+      expect(request.options.method).toBe('GET')
+      checkCommon(request, resourcePath, id, currentAccessToken, 'sku')
+      checkCommonParams(request, params)
+      return interceptRequest()
+    })
+
+    await line_items
+      .sku(id, params, CommonData.options)
+      .catch(handleError)
+      .finally(() => cl.removeInterceptor('request'))
+  })
+  /* relationship.sku stop */
+
+  /* relationship.bundle start */
+  test(resourceType + '.bundle', async () => {
+    const id = TestData.id
+    const params = { fields: { bundles: CommonData.paramsFields } }
+
+    const _intId = cl.addRequestInterceptor((request) => {
+      expect(request.options.method).toBe('GET')
+      checkCommon(request, resourcePath, id, currentAccessToken, 'bundle')
+      checkCommonParams(request, params)
+      return interceptRequest()
+    })
+
+    await line_items
+      .bundle(id, params, CommonData.options)
+      .catch(handleError)
+      .finally(() => cl.removeInterceptor('request'))
+  })
+  /* relationship.bundle stop */
+
+  /* relationship.adjustment start */
+  test(resourceType + '.adjustment', async () => {
+    const id = TestData.id
+    const params = { fields: { adjustments: CommonData.paramsFields } }
+
+    const _intId = cl.addRequestInterceptor((request) => {
+      expect(request.options.method).toBe('GET')
+      checkCommon(request, resourcePath, id, currentAccessToken, 'adjustment')
+      checkCommonParams(request, params)
+      return interceptRequest()
+    })
+
+    await line_items
+      .adjustment(id, params, CommonData.options)
+      .catch(handleError)
+      .finally(() => cl.removeInterceptor('request'))
+  })
+  /* relationship.adjustment stop */
+
+  /* relationship.gift_card start */
+  test(resourceType + '.gift_card', async () => {
+    const id = TestData.id
+    const params = { fields: { gift_cards: CommonData.paramsFields } }
+
+    const _intId = cl.addRequestInterceptor((request) => {
+      expect(request.options.method).toBe('GET')
+      checkCommon(request, resourcePath, id, currentAccessToken, 'gift_card')
+      checkCommonParams(request, params)
+      return interceptRequest()
+    })
+
+    await line_items
+      .gift_card(id, params, CommonData.options)
+      .catch(handleError)
+      .finally(() => cl.removeInterceptor('request'))
+  })
+  /* relationship.gift_card stop */
+
+  /* relationship.shipment start */
+  test(resourceType + '.shipment', async () => {
+    const id = TestData.id
+    const params = { fields: { shipments: CommonData.paramsFields } }
+
+    const _intId = cl.addRequestInterceptor((request) => {
+      expect(request.options.method).toBe('GET')
+      checkCommon(request, resourcePath, id, currentAccessToken, 'shipment')
+      checkCommonParams(request, params)
+      return interceptRequest()
+    })
+
+    await line_items
+      .shipment(id, params, CommonData.options)
+      .catch(handleError)
+      .finally(() => cl.removeInterceptor('request'))
+  })
+  /* relationship.shipment stop */
+
+  /* relationship.payment_method start */
+  test(resourceType + '.payment_method', async () => {
+    const id = TestData.id
+    const params = { fields: { payment_methods: CommonData.paramsFields } }
+
+    const _intId = cl.addRequestInterceptor((request) => {
+      expect(request.options.method).toBe('GET')
+      checkCommon(request, resourcePath, id, currentAccessToken, 'payment_method')
+      checkCommonParams(request, params)
+      return interceptRequest()
+    })
+
+    await line_items
+      .payment_method(id, params, CommonData.options)
+      .catch(handleError)
+      .finally(() => cl.removeInterceptor('request'))
+  })
+  /* relationship.payment_method stop */
+
   /* relationship.line_item_options start */
   test(resourceType + '.line_item_options', async () => {
     const id = TestData.id

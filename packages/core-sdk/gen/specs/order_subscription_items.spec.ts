@@ -225,6 +225,82 @@ describe('OrderSubscriptionItems resource', () => {
   })
   /* relationship.order_subscription stop */
 
+  /* relationship.item start */
+  test(resourceType + '.item', async () => {
+    const id = TestData.id
+    const params = { fields: { skus: CommonData.paramsFields } }
+
+    const _intId = cl.addRequestInterceptor((request) => {
+      expect(request.options.method).toBe('GET')
+      checkCommon(request, resourcePath, id, currentAccessToken, 'item')
+      checkCommonParams(request, params)
+      return interceptRequest()
+    })
+
+    await order_subscription_items
+      .item(id, params, CommonData.options)
+      .catch(handleError)
+      .finally(() => cl.removeInterceptor('request'))
+  })
+  /* relationship.item stop */
+
+  /* relationship.sku start */
+  test(resourceType + '.sku', async () => {
+    const id = TestData.id
+    const params = { fields: { skus: CommonData.paramsFields } }
+
+    const _intId = cl.addRequestInterceptor((request) => {
+      expect(request.options.method).toBe('GET')
+      checkCommon(request, resourcePath, id, currentAccessToken, 'sku')
+      checkCommonParams(request, params)
+      return interceptRequest()
+    })
+
+    await order_subscription_items
+      .sku(id, params, CommonData.options)
+      .catch(handleError)
+      .finally(() => cl.removeInterceptor('request'))
+  })
+  /* relationship.sku stop */
+
+  /* relationship.bundle start */
+  test(resourceType + '.bundle', async () => {
+    const id = TestData.id
+    const params = { fields: { bundles: CommonData.paramsFields } }
+
+    const _intId = cl.addRequestInterceptor((request) => {
+      expect(request.options.method).toBe('GET')
+      checkCommon(request, resourcePath, id, currentAccessToken, 'bundle')
+      checkCommonParams(request, params)
+      return interceptRequest()
+    })
+
+    await order_subscription_items
+      .bundle(id, params, CommonData.options)
+      .catch(handleError)
+      .finally(() => cl.removeInterceptor('request'))
+  })
+  /* relationship.bundle stop */
+
+  /* relationship.adjustment start */
+  test(resourceType + '.adjustment', async () => {
+    const id = TestData.id
+    const params = { fields: { adjustments: CommonData.paramsFields } }
+
+    const _intId = cl.addRequestInterceptor((request) => {
+      expect(request.options.method).toBe('GET')
+      checkCommon(request, resourcePath, id, currentAccessToken, 'adjustment')
+      checkCommonParams(request, params)
+      return interceptRequest()
+    })
+
+    await order_subscription_items
+      .adjustment(id, params, CommonData.options)
+      .catch(handleError)
+      .finally(() => cl.removeInterceptor('request'))
+  })
+  /* relationship.adjustment stop */
+
   /* relationship.source_line_item start */
   test(resourceType + '.source_line_item', async () => {
     const id = TestData.id

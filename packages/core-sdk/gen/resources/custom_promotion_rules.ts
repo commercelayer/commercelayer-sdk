@@ -10,26 +10,12 @@ import type {
   ResourceUpdate,
 } from '@runtime/resource'
 import { ApiResource } from '@runtime/resource'
-import type { BuyXPayYPromotion, BuyXPayYPromotionType } from './buy_x_pay_y_promotions'
 import type { EventStore } from './event_stores'
-import type { ExternalPromotion, ExternalPromotionType } from './external_promotions'
-import type { FixedAmountPromotion, FixedAmountPromotionType } from './fixed_amount_promotions'
-import type { FixedPricePromotion, FixedPricePromotionType } from './fixed_price_promotions'
-import type { FlexPromotion, FlexPromotionType } from './flex_promotions'
-import type { FreeGiftPromotion, FreeGiftPromotionType } from './free_gift_promotions'
-import type { FreeShippingPromotion, FreeShippingPromotionType } from './free_shipping_promotions'
-import type { PercentageDiscountPromotion, PercentageDiscountPromotionType } from './percentage_discount_promotions'
+import type { Promotion, PromotionType } from './promotions'
 
 type CustomPromotionRuleType = 'custom_promotion_rules'
 type CustomPromotionRuleRel = ResourceRel & { type: CustomPromotionRuleType }
-type PercentageDiscountPromotionRel = ResourceRel & { type: PercentageDiscountPromotionType }
-type FreeShippingPromotionRel = ResourceRel & { type: FreeShippingPromotionType }
-type BuyXPayYPromotionRel = ResourceRel & { type: BuyXPayYPromotionType }
-type FreeGiftPromotionRel = ResourceRel & { type: FreeGiftPromotionType }
-type FixedPricePromotionRel = ResourceRel & { type: FixedPricePromotionType }
-type ExternalPromotionRel = ResourceRel & { type: ExternalPromotionType }
-type FixedAmountPromotionRel = ResourceRel & { type: FixedAmountPromotionType }
-type FlexPromotionRel = ResourceRel & { type: FlexPromotionType }
+type PromotionRel = ResourceRel & { type: PromotionType }
 
 export type CustomPromotionRuleSort = Pick<CustomPromotionRule, 'id'> & ResourceSort
 // export type CustomPromotionRuleFilter = Pick<CustomPromotionRule, 'id'> & ResourceFilter
@@ -48,16 +34,7 @@ interface CustomPromotionRule extends Resource {
    */
   filters?: Record<string, any> | null
 
-  promotion?:
-    | PercentageDiscountPromotion
-    | FreeShippingPromotion
-    | BuyXPayYPromotion
-    | FreeGiftPromotion
-    | FixedPricePromotion
-    | ExternalPromotion
-    | FixedAmountPromotion
-    | FlexPromotion
-    | null
+  promotion?: Promotion | null
   event_stores?: EventStore[] | null
 }
 
@@ -68,15 +45,7 @@ interface CustomPromotionRuleCreate extends ResourceCreate {
    */
   filters?: Record<string, any> | null
 
-  promotion:
-    | PercentageDiscountPromotionRel
-    | FreeShippingPromotionRel
-    | BuyXPayYPromotionRel
-    | FreeGiftPromotionRel
-    | FixedPricePromotionRel
-    | ExternalPromotionRel
-    | FixedAmountPromotionRel
-    | FlexPromotionRel
+  promotion: PromotionRel
 }
 
 interface CustomPromotionRuleUpdate extends ResourceUpdate {
@@ -86,16 +55,7 @@ interface CustomPromotionRuleUpdate extends ResourceUpdate {
    */
   filters?: Record<string, any> | null
 
-  promotion?:
-    | PercentageDiscountPromotionRel
-    | FreeShippingPromotionRel
-    | BuyXPayYPromotionRel
-    | FreeGiftPromotionRel
-    | FixedPricePromotionRel
-    | ExternalPromotionRel
-    | FixedAmountPromotionRel
-    | FlexPromotionRel
-    | null
+  promotion?: PromotionRel | null
 }
 
 class CustomPromotionRules extends ApiResource<CustomPromotionRule> {
@@ -127,6 +87,21 @@ class CustomPromotionRules extends ApiResource<CustomPromotionRule> {
 
   async delete(id: string | ResourceId, options?: ResourcesConfig): Promise<void> {
     await this.resources.delete(typeof id === 'string' ? { id, type: CustomPromotionRules.TYPE } : id, options)
+  }
+
+  async promotion(
+    customPromotionRuleId: string | CustomPromotionRule,
+    params?: QueryParamsRetrieve<Promotion>,
+    options?: ResourcesConfig,
+  ): Promise<Promotion> {
+    const _customPromotionRuleId =
+      (customPromotionRuleId as CustomPromotionRule).id || (customPromotionRuleId as string)
+    return this.resources.fetch<Promotion>(
+      { type: 'promotions' },
+      `custom_promotion_rules/${_customPromotionRuleId}/promotion`,
+      params,
+      options,
+    ) as unknown as Promotion
   }
 
   async event_stores(

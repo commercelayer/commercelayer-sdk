@@ -245,6 +245,20 @@ class PaymentCaptures extends ApiResource<PaymentCapture> {
     ) as unknown as Order
   }
 
+  async payment_setting(
+    paymentCaptureId: string | PaymentCapture,
+    params?: QueryParamsRetrieve<PaymentSetting>,
+    options?: ResourcesConfig,
+  ): Promise<PaymentSetting> {
+    const _paymentCaptureId = (paymentCaptureId as PaymentCapture).id || (paymentCaptureId as string)
+    return this.resources.fetch<PaymentSetting>(
+      { type: 'payment_settings' },
+      `payment_captures/${_paymentCaptureId}/payment_setting`,
+      params,
+      options,
+    ) as unknown as PaymentSetting
+  }
+
   async attachments(
     paymentCaptureId: string | PaymentCapture,
     params?: QueryParamsList<Attachment>,

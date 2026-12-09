@@ -135,6 +135,25 @@ describe('PromotionRules resource', () => {
   })
   /* spec.instance stop */
 
+  /* relationship.promotion start */
+  test(resourceType + '.promotion', async () => {
+    const id = TestData.id
+    const params = { fields: { promotions: CommonData.paramsFields } }
+
+    const _intId = cl.addRequestInterceptor((request) => {
+      expect(request.options.method).toBe('GET')
+      checkCommon(request, resourcePath, id, currentAccessToken, 'promotion')
+      checkCommonParams(request, params)
+      return interceptRequest()
+    })
+
+    await promotion_rules
+      .promotion(id, params, CommonData.options)
+      .catch(handleError)
+      .finally(() => cl.removeInterceptor('request'))
+  })
+  /* relationship.promotion stop */
+
   /* relationship.event_stores start */
   test(resourceType + '.event_stores', async () => {
     const id = TestData.id

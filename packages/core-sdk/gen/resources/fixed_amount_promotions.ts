@@ -331,6 +331,21 @@ class FixedAmountPromotions extends ApiResource<FixedAmountPromotion> {
     ) as unknown as Market
   }
 
+  async promotion_rules(
+    fixedAmountPromotionId: string | FixedAmountPromotion,
+    params?: QueryParamsList<PromotionRule>,
+    options?: ResourcesConfig,
+  ): Promise<ListResponse<PromotionRule>> {
+    const _fixedAmountPromotionId =
+      (fixedAmountPromotionId as FixedAmountPromotion).id || (fixedAmountPromotionId as string)
+    return this.resources.fetch<PromotionRule>(
+      { type: 'promotion_rules' },
+      `fixed_amount_promotions/${_fixedAmountPromotionId}/promotion_rules`,
+      params,
+      options,
+    ) as unknown as ListResponse<PromotionRule>
+  }
+
   async order_amount_promotion_rule(
     fixedAmountPromotionId: string | FixedAmountPromotion,
     params?: QueryParamsRetrieve<OrderAmountPromotionRule>,

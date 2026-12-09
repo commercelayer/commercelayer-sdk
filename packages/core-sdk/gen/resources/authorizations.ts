@@ -1,4 +1,4 @@
-import type { QueryParamsList, QueryParamsRetrieve } from '@runtime/query'
+import type { QueryParamsList, QueryParamsRetrieve, QueryParamsRetrieveByType } from '@runtime/query'
 import type {
   ListResponse,
   Resource,
@@ -177,18 +177,7 @@ interface Authorization extends Resource {
   formatted_void_balance?: string | null
 
   order?: Order | null
-  payment_source?:
-    | AdyenPayment
-    | AxervePayment
-    | BraintreePayment
-    | CheckoutComPayment
-    | ExternalPayment
-    | KlarnaPayment
-    | PaypalPayment
-    | SatispayPayment
-    | StripePayment
-    | WireTransfer
-    | null
+  payment_source?: AuthorizationPaymentSource | null
   attachments?: Attachment[] | null
   events?: Event[] | null
   event_stores?: EventStore[] | null
@@ -228,6 +217,19 @@ interface AuthorizationUpdate extends ResourceUpdate {
   _cancel?: boolean | null
 }
 
+/** A resource that `Authorization.payment_source` can hold. */
+type AuthorizationPaymentSource =
+  | AdyenPayment
+  | AxervePayment
+  | BraintreePayment
+  | CheckoutComPayment
+  | ExternalPayment
+  | KlarnaPayment
+  | PaypalPayment
+  | SatispayPayment
+  | StripePayment
+  | WireTransfer
+
 /** @deprecated Deprecated in API version 2026-05. */
 class Authorizations extends ApiResource<Authorization> {
   static readonly TYPE: AuthorizationType = 'authorizations' as const
@@ -256,6 +258,20 @@ class Authorizations extends ApiResource<Authorization> {
       params,
       options,
     ) as unknown as Order
+  }
+
+  async payment_source(
+    authorizationId: string | Authorization,
+    params?: QueryParamsRetrieveByType<AuthorizationPaymentSource>,
+    options?: ResourcesConfig,
+  ): Promise<AuthorizationPaymentSource> {
+    const _authorizationId = (authorizationId as Authorization).id || (authorizationId as string)
+    return this.resources.fetch<AuthorizationPaymentSource>(
+      { type: 'adyen_payments' },
+      `authorizations/${_authorizationId}/payment_source`,
+      params,
+      options,
+    ) as unknown as AuthorizationPaymentSource
   }
 
   async attachments(
@@ -409,4 +425,4 @@ class Authorizations extends ApiResource<Authorization> {
 const instance = new Authorizations()
 export default instance
 
-export type { Authorization, Authorizations, AuthorizationType, AuthorizationUpdate }
+export type { Authorization, AuthorizationPaymentSource, Authorizations, AuthorizationType, AuthorizationUpdate }

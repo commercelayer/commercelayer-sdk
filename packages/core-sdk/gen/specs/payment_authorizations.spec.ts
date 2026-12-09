@@ -239,6 +239,25 @@ describe('PaymentAuthorizations resource', () => {
   })
   /* relationship.order stop */
 
+  /* relationship.payment_setting start */
+  test(resourceType + '.payment_setting', async () => {
+    const id = TestData.id
+    const params = { fields: { payment_settings: CommonData.paramsFields } }
+
+    const _intId = cl.addRequestInterceptor((request) => {
+      expect(request.options.method).toBe('GET')
+      checkCommon(request, resourcePath, id, currentAccessToken, 'payment_setting')
+      checkCommonParams(request, params)
+      return interceptRequest()
+    })
+
+    await payment_authorizations
+      .payment_setting(id, params, CommonData.options)
+      .catch(handleError)
+      .finally(() => cl.removeInterceptor('request'))
+  })
+  /* relationship.payment_setting stop */
+
   /* relationship.attachments start */
   test(resourceType + '.attachments', async () => {
     const id = TestData.id

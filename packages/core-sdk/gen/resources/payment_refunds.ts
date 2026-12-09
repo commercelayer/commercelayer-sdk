@@ -232,6 +232,20 @@ class PaymentRefunds extends ApiResource<PaymentRefund> {
     ) as unknown as Order
   }
 
+  async payment_setting(
+    paymentRefundId: string | PaymentRefund,
+    params?: QueryParamsRetrieve<PaymentSetting>,
+    options?: ResourcesConfig,
+  ): Promise<PaymentSetting> {
+    const _paymentRefundId = (paymentRefundId as PaymentRefund).id || (paymentRefundId as string)
+    return this.resources.fetch<PaymentSetting>(
+      { type: 'payment_settings' },
+      `payment_refunds/${_paymentRefundId}/payment_setting`,
+      params,
+      options,
+    ) as unknown as PaymentSetting
+  }
+
   async attachments(
     paymentRefundId: string | PaymentRefund,
     params?: QueryParamsList<Attachment>,

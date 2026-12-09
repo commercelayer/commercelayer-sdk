@@ -1,4 +1,4 @@
-import type { QueryParamsList, QueryParamsRetrieve } from '@runtime/query'
+import type { QueryParamsList, QueryParamsRetrieve, QueryParamsRetrieveByType } from '@runtime/query'
 import type {
   ListResponse,
   Resource,
@@ -130,52 +130,7 @@ interface Attachment extends Resource {
    */
   url?: string | null
 
-  attachable?:
-    | Market
-    | PriceList
-    | CustomerGroup
-    | LineItem
-    | Promotion
-    | Geocoder
-    | PaymentMethod
-    | Order
-    | Transaction
-    | PaymentSession
-    | TaxCalculator
-    | TaxCategory
-    | Sku
-    | ShippingCategory
-    | OrderValidationRule
-    | Bundle
-    | SkuList
-    | StockItem
-    | StockLocation
-    | Return
-    | CarrierAccount
-    | CouponRecipient
-    | Customer
-    | PaymentWallet
-    | DeliveryLeadTime
-    | ShippingMethod
-    | Shipment
-    | DiscountEngine
-    | Parcel
-    | GiftCardRecipient
-    | GiftCard
-    | InventoryModel
-    | StockTransfer
-    | SkuOption
-    | Merchant
-    | SubscriptionModel
-    | PaymentOption
-    | PaymentTransaction
-    | PaymentLink
-    | Package
-    | Price
-    | PriceTier
-    | ShippingMethodTier
-    | ShippingZone
-    | null
+  attachable?: AttachmentAttachable | null
   event_stores?: EventStore[] | null
 }
 
@@ -308,6 +263,53 @@ interface AttachmentUpdate extends ResourceUpdate {
     | null
 }
 
+/** A resource that `Attachment.attachable` can hold. */
+type AttachmentAttachable =
+  | Market
+  | PriceList
+  | CustomerGroup
+  | LineItem
+  | Promotion
+  | Geocoder
+  | PaymentMethod
+  | Order
+  | Transaction
+  | PaymentSession
+  | TaxCalculator
+  | TaxCategory
+  | Sku
+  | ShippingCategory
+  | OrderValidationRule
+  | Bundle
+  | SkuList
+  | StockItem
+  | StockLocation
+  | Return
+  | CarrierAccount
+  | CouponRecipient
+  | Customer
+  | PaymentWallet
+  | DeliveryLeadTime
+  | ShippingMethod
+  | Shipment
+  | DiscountEngine
+  | Parcel
+  | GiftCardRecipient
+  | GiftCard
+  | InventoryModel
+  | StockTransfer
+  | SkuOption
+  | Merchant
+  | SubscriptionModel
+  | PaymentOption
+  | PaymentTransaction
+  | PaymentLink
+  | Package
+  | Price
+  | PriceTier
+  | ShippingMethodTier
+  | ShippingZone
+
 class Attachments extends ApiResource<Attachment> {
   static readonly TYPE: AttachmentType = 'attachments' as const
 
@@ -329,6 +331,20 @@ class Attachments extends ApiResource<Attachment> {
 
   async delete(id: string | ResourceId, options?: ResourcesConfig): Promise<void> {
     await this.resources.delete(typeof id === 'string' ? { id, type: Attachments.TYPE } : id, options)
+  }
+
+  async attachable(
+    attachmentId: string | Attachment,
+    params?: QueryParamsRetrieveByType<AttachmentAttachable>,
+    options?: ResourcesConfig,
+  ): Promise<AttachmentAttachable> {
+    const _attachmentId = (attachmentId as Attachment).id || (attachmentId as string)
+    return this.resources.fetch<AttachmentAttachable>(
+      { type: 'markets' },
+      `attachments/${_attachmentId}/attachable`,
+      params,
+      options,
+    ) as unknown as AttachmentAttachable
   }
 
   async event_stores(
@@ -365,4 +381,4 @@ class Attachments extends ApiResource<Attachment> {
 const instance = new Attachments()
 export default instance
 
-export type { Attachment, AttachmentCreate, Attachments, AttachmentType, AttachmentUpdate }
+export type { Attachment, AttachmentAttachable, AttachmentCreate, Attachments, AttachmentType, AttachmentUpdate }

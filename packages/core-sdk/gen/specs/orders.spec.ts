@@ -339,6 +339,25 @@ describe('Orders resource', () => {
   })
   /* relationship.default_payment_method stop */
 
+  /* relationship.available_payment_settings start */
+  test(resourceType + '.available_payment_settings', async () => {
+    const id = TestData.id
+    const params = { fields: { payment_settings: CommonData.paramsFields } }
+
+    const _intId = cl.addRequestInterceptor((request) => {
+      expect(request.options.method).toBe('GET')
+      checkCommon(request, resourcePath, id, currentAccessToken, 'available_payment_settings')
+      checkCommonParams(request, params)
+      return interceptRequest()
+    })
+
+    await orders
+      .available_payment_settings(id, params, CommonData.options)
+      .catch(handleError)
+      .finally(() => cl.removeInterceptor('request'))
+  })
+  /* relationship.available_payment_settings stop */
+
   /* relationship.available_payment_methods start */
   test(resourceType + '.available_payment_methods', async () => {
     const id = TestData.id
@@ -433,6 +452,25 @@ describe('Orders resource', () => {
       .finally(() => cl.removeInterceptor('request'))
   })
   /* relationship.payment_method stop */
+
+  /* relationship.payment_source start */
+  test(resourceType + '.payment_source', async () => {
+    const id = TestData.id
+    const params = { fields: { adyen_payments: CommonData.paramsFields } }
+
+    const _intId = cl.addRequestInterceptor((request) => {
+      expect(request.options.method).toBe('GET')
+      checkCommon(request, resourcePath, id, currentAccessToken, 'payment_source')
+      checkCommonParams(request, params)
+      return interceptRequest()
+    })
+
+    await orders
+      .payment_source(id, params, CommonData.options)
+      .catch(handleError)
+      .finally(() => cl.removeInterceptor('request'))
+  })
+  /* relationship.payment_source stop */
 
   /* relationship.discount_engine_item start */
   test(resourceType + '.discount_engine_item', async () => {
@@ -605,6 +643,25 @@ describe('Orders resource', () => {
   })
   /* relationship.payment_options stop */
 
+  /* relationship.payment_transactions start */
+  test(resourceType + '.payment_transactions', async () => {
+    const id = TestData.id
+    const params = { fields: { payment_transactions: CommonData.paramsFields } }
+
+    const _intId = cl.addRequestInterceptor((request) => {
+      expect(request.options.method).toBe('GET')
+      checkCommon(request, resourcePath, id, currentAccessToken, 'payment_transactions')
+      checkCommonParams(request, params)
+      return interceptRequest()
+    })
+
+    await orders
+      .payment_transactions(id, params, CommonData.options)
+      .catch(handleError)
+      .finally(() => cl.removeInterceptor('request'))
+  })
+  /* relationship.payment_transactions stop */
+
   /* relationship.payment_authorizations start */
   test(resourceType + '.payment_authorizations', async () => {
     const id = TestData.id
@@ -680,6 +737,25 @@ describe('Orders resource', () => {
       .finally(() => cl.removeInterceptor('request'))
   })
   /* relationship.payment_refunds stop */
+
+  /* relationship.transactions start */
+  test(resourceType + '.transactions', async () => {
+    const id = TestData.id
+    const params = { fields: { transactions: CommonData.paramsFields } }
+
+    const _intId = cl.addRequestInterceptor((request) => {
+      expect(request.options.method).toBe('GET')
+      checkCommon(request, resourcePath, id, currentAccessToken, 'transactions')
+      checkCommonParams(request, params)
+      return interceptRequest()
+    })
+
+    await orders
+      .transactions(id, params, CommonData.options)
+      .catch(handleError)
+      .finally(() => cl.removeInterceptor('request'))
+  })
+  /* relationship.transactions stop */
 
   /* relationship.authorizations start */
   test(resourceType + '.authorizations', async () => {

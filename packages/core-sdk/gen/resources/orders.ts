@@ -1,4 +1,4 @@
-import type { QueryParamsList, QueryParamsRetrieve } from '@runtime/query'
+import type { QueryParamsList, QueryParamsRetrieve, QueryParamsRetrieveByType } from '@runtime/query'
 import type {
   ListResponse,
   Resource,
@@ -58,6 +58,7 @@ import type { StockTransfer } from './stock_transfers'
 import type { Store, StoreType } from './stores'
 import type { StripePayment, StripePaymentType } from './stripe_payments'
 import type { Tag, TagType } from './tags'
+import type { Transaction } from './transactions'
 import type { Void } from './voids'
 import type { WireTransfer, WireTransferType } from './wire_transfers'
 
@@ -797,18 +798,7 @@ interface Order extends Resource {
   /**
    * @deprecated Deprecated in API version 2026-05.
    */
-  payment_source?:
-    | AdyenPayment
-    | AxervePayment
-    | BraintreePayment
-    | CheckoutComPayment
-    | ExternalPayment
-    | KlarnaPayment
-    | PaypalPayment
-    | SatispayPayment
-    | StripePayment
-    | WireTransfer
-    | null
+  payment_source?: OrderPaymentSource | null
   discount_engine_item?: DiscountEngineItem | null
   line_items?: LineItem[] | null
   line_item_options?: LineItemOption[] | null
@@ -847,7 +837,7 @@ interface Order extends Resource {
   /**
    * @deprecated Deprecated in API version 2026-05.
    */
-  transactions?: Array<Authorization | Void | Capture | Refund> | null
+  transactions?: Transaction[] | null
   /**
    * @deprecated Deprecated in API version 2026-05.
    */
@@ -1351,6 +1341,19 @@ interface OrderUpdate extends ResourceUpdate {
   tags?: TagRel[] | null
 }
 
+/** A resource that `Order.payment_source` can hold. */
+type OrderPaymentSource =
+  | AdyenPayment
+  | AxervePayment
+  | BraintreePayment
+  | CheckoutComPayment
+  | ExternalPayment
+  | KlarnaPayment
+  | PaypalPayment
+  | SatispayPayment
+  | StripePayment
+  | WireTransfer
+
 class Orders extends ApiResource<Order> {
   static readonly TYPE: OrderType = 'orders' as const
 
@@ -1464,6 +1467,23 @@ class Orders extends ApiResource<Order> {
   }
 
   /**
+   * @since 2026-05
+   */
+  async available_payment_settings(
+    orderId: string | Order,
+    params?: QueryParamsList<PaymentSetting>,
+    options?: ResourcesConfig,
+  ): Promise<ListResponse<PaymentSetting>> {
+    const _orderId = (orderId as Order).id || (orderId as string)
+    return this.resources.fetch<PaymentSetting>(
+      { type: 'payment_settings' },
+      `orders/${_orderId}/available_payment_settings`,
+      params,
+      options,
+    ) as unknown as ListResponse<PaymentSetting>
+  }
+
+  /**
    * @deprecated Deprecated in API version 2026-05.
    */
   async available_payment_methods(
@@ -1540,6 +1560,23 @@ class Orders extends ApiResource<Order> {
       params,
       options,
     ) as unknown as PaymentMethod
+  }
+
+  /**
+   * @deprecated Deprecated in API version 2026-05.
+   */
+  async payment_source(
+    orderId: string | Order,
+    params?: QueryParamsRetrieveByType<OrderPaymentSource>,
+    options?: ResourcesConfig,
+  ): Promise<OrderPaymentSource> {
+    const _orderId = (orderId as Order).id || (orderId as string)
+    return this.resources.fetch<OrderPaymentSource>(
+      { type: 'adyen_payments' },
+      `orders/${_orderId}/payment_source`,
+      params,
+      options,
+    ) as unknown as OrderPaymentSource
   }
 
   async discount_engine_item(
@@ -1677,6 +1714,23 @@ class Orders extends ApiResource<Order> {
   /**
    * @since 2026-05
    */
+  async payment_transactions(
+    orderId: string | Order,
+    params?: QueryParamsList<PaymentTransaction>,
+    options?: ResourcesConfig,
+  ): Promise<ListResponse<PaymentTransaction>> {
+    const _orderId = (orderId as Order).id || (orderId as string)
+    return this.resources.fetch<PaymentTransaction>(
+      { type: 'payment_transactions' },
+      `orders/${_orderId}/payment_transactions`,
+      params,
+      options,
+    ) as unknown as ListResponse<PaymentTransaction>
+  }
+
+  /**
+   * @since 2026-05
+   */
   async payment_authorizations(
     orderId: string | Order,
     params?: QueryParamsList<PaymentAuthorization>,
@@ -1740,6 +1794,23 @@ class Orders extends ApiResource<Order> {
       params,
       options,
     ) as unknown as ListResponse<PaymentRefund>
+  }
+
+  /**
+   * @deprecated Deprecated in API version 2026-05.
+   */
+  async transactions(
+    orderId: string | Order,
+    params?: QueryParamsList<Transaction>,
+    options?: ResourcesConfig,
+  ): Promise<ListResponse<Transaction>> {
+    const _orderId = (orderId as Order).id || (orderId as string)
+    return this.resources.fetch<Transaction>(
+      { type: 'transactions' },
+      `orders/${_orderId}/transactions`,
+      params,
+      options,
+    ) as unknown as ListResponse<Transaction>
   }
 
   /**
@@ -2409,4 +2480,4 @@ class Orders extends ApiResource<Order> {
 const instance = new Orders()
 export default instance
 
-export type { Order, OrderCreate, Orders, OrderType, OrderUpdate }
+export type { Order, OrderCreate, OrderPaymentSource, Orders, OrderType, OrderUpdate }

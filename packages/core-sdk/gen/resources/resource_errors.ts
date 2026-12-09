@@ -1,4 +1,4 @@
-import type { QueryParamsList } from '@runtime/query'
+import type { QueryParamsList, QueryParamsRetrieveByType } from '@runtime/query'
 import type {
   ListResponse,
   Resource,
@@ -44,12 +44,29 @@ interface ResourceError extends Resource {
    */
   message: string
 
-  resource?: Order | Return | OrderSubscription | null
+  resource?: ResourceErrorResource | null
   event_stores?: EventStore[] | null
 }
 
+/** A resource that `ResourceError.resource` can hold. */
+type ResourceErrorResource = Order | Return | OrderSubscription
+
 class ResourceErrors extends ApiResource<ResourceError> {
   static readonly TYPE: ResourceErrorType = 'resource_errors' as const
+
+  async resource(
+    resourceErrorId: string | ResourceError,
+    params?: QueryParamsRetrieveByType<ResourceErrorResource>,
+    options?: ResourcesConfig,
+  ): Promise<ResourceErrorResource> {
+    const _resourceErrorId = (resourceErrorId as ResourceError).id || (resourceErrorId as string)
+    return this.resources.fetch<ResourceErrorResource>(
+      { type: 'orders' },
+      `resource_errors/${_resourceErrorId}/resource`,
+      params,
+      options,
+    ) as unknown as ResourceErrorResource
+  }
 
   async event_stores(
     resourceErrorId: string | ResourceError,
@@ -85,4 +102,4 @@ class ResourceErrors extends ApiResource<ResourceError> {
 const instance = new ResourceErrors()
 export default instance
 
-export type { ResourceError, ResourceErrors, ResourceErrorType }
+export type { ResourceError, ResourceErrorResource, ResourceErrors, ResourceErrorType }
