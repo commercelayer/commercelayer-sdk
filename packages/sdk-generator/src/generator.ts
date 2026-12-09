@@ -4,7 +4,14 @@ import { basename } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import Inflector from './inflector'
 import { RESOURCE_NAME_OVERRIDES } from './resource-names'
-import apiSchema, { type Attribute, Cardinality, type Component, type Operation, type Resource } from './schema'
+import apiSchema, {
+  type Attribute,
+  Cardinality,
+  type Component,
+  type Operation,
+  polymorphicUnionName,
+  type Resource,
+} from './schema'
 import { loadTargetConfig, resolveHost, type TargetConfig } from './target'
 
 const capitalizeFirst = (s: string): string => (s.length > 0 ? s.charAt(0).toUpperCase() + s.slice(1) : s)
@@ -257,7 +264,9 @@ const generate = async (cli: CliOptions) => {
     writeFileSync(`${testDir}/${type}.spec.ts`, tplSpec)
     console.log('Generated spec ' + name)
 
-    const models = Object.keys(res.components)
+    const componentNames = Object.keys(res.components)
+    const readModelName = String(componentNames[0])
+    const models = [...componentNames, ...polymorphicUnions(readModelName, res.components[readModelName]).keys()]
     const singleton = Object.values(res.operations).some((op) => op.singleton)
     const operations = Object.keys(res.operations).filter((op) =>
       ['retrieve', 'list', 'create', 'update', 'delete'].includes(op),
@@ -867,6 +876,9 @@ const generateResource = (type: string, name: string, resource: Resource): strin
   // Header
   res = copyrightHeader(res)
 
+  /** Union types of the read model's polymorphic relationships, declared in this file. */
+  const unionTypes = polymorphicUnions(resModelInterface, resource.components[resModelInterface])
+
   // Operations
   const qryMod = new Set<string>() // Query models (Retrieve/List)
   const resMod = new Set<string>() // Resource generic models (Es. ResponseList)
@@ -878,7 +890,13 @@ const generateResource = (type: string, name: string, resource: Resource): strin
     // singleton (retrieve) template — without the lookup, a singleton's
     // `update` rendered the retrieve template and the real `update` fell
     // through to the base class, which targets `/<plural>/{id}` and 404s.
-    const tpl = op.singleton ? (templates[`singleton_${opName}`] ?? templates.singleton) : templates[opName]
+    // A relationship renders with the template of its cardinality, whatever
+    // its name (`line_item.bundle` is no `bundle.tpl`).
+    const tpl = op.relationship
+      ? undefined
+      : op.singleton
+        ? (templates[`singleton_${opName}`] ?? templates.singleton)
+        : templates[opName]
     if (op.singleton) resModelType = 'ApiSingleton'
     if (tpl) {
       if (['create', 'update'].includes(opName)) qryMod.add('QueryParamsRetrieve')
@@ -897,8 +915,10 @@ const generateResource = (type: string, name: string, resource: Resource): strin
     } else {
       if (op.relationship && CONFIG.RELATIONSHIP_FUNCTIONS) {
         const tplr = templates[`relationship_${op.relationship.cardinality.replace('to_', '')}`]
-        const tplrOp = templatedOperation(resName, opName, op, tplr)
-        if (op.relationship.cardinality === Cardinality.to_one) qryMod.add('QueryParamsRetrieve')
+        // Targets that share no type take `fields` only keyed by type.
+        const queryParams = unionTypes.has(op.responseType ?? '') ? 'QueryParamsRetrieveByType' : 'QueryParamsRetrieve'
+        const tplrOp = templatedOperation(resName, opName, op, tplr, { QUERY_PARAMS: queryParams })
+        if (op.relationship.cardinality === Cardinality.to_one) qryMod.add(queryParams)
         else if (op.relationship.cardinality === Cardinality.to_many) {
           qryMod.add('QueryParamsList')
           resMod.add('ListResponse')
@@ -907,7 +927,7 @@ const generateResource = (type: string, name: string, resource: Resource): strin
         tplrOp.types.forEach((t) => {
           // Fix tax_calculators issue
           // relMod.add(t)	// Add releationship type
-          declaredImportsModels.add(t) // Add import type
+          if (!unionTypes.has(t)) declaredImportsModels.add(t) // Add import type
         })
       } else console.log('Unknown operation: ' + opName)
     }
@@ -980,7 +1000,7 @@ const generateResource = (type: string, name: string, resource: Resource): strin
 
   // Interfaces export
   const typesArray = Array.from(declaredTypes)
-  res = res.replace(/##__EXPORT_RESOURCE_TYPES__##/g, typesArray.join(', '))
+  res = res.replace(/##__EXPORT_RESOURCE_TYPES__##/g, [...typesArray, ...unionTypes.keys()].join(', '))
 
   // Interfaces and types definition
   const modelInterfaces: string[] = []
@@ -1060,6 +1080,11 @@ const generateResource = (type: string, name: string, resource: Resource): strin
   const docsVersion = resource.since ? `${resource.since}/` : ''
   const descriptionJsdoc = `/**\n * The ${objectName} object is returned as part of the response body of each successful ${actionsPhrase(resource.actions)} API call to the /api/${endpoint} endpoint.${resSinceLine}\n * ${resDeprecatedLine}\n * @link https://docs.commercelayer.io/${global.target?.docsPath}/${docsVersion}${endpoint}/object\n */`
   modelInterfaces[0] = `${descriptionJsdoc}\n${modelInterfaces[0]}`
+  for (const [unionName, { relationship, members }] of unionTypes) {
+    modelInterfaces.push(
+      `/** A resource that \`${resModelInterface}.${relationship}\` can hold. */\ntype ${unionName} = ${members.join(' | ')}`,
+    )
+  }
   res = res.replace(/##__MODEL_INTERFACES__##/g, modelInterfaces.join('\n\n\n'))
   res = res.replace(/##__SORT_SOURCE__##/g, sortSource)
   res = res.replace(/##__IMPORT_RESOURCE_INTERFACES__##/g, resourceInterfaces.join(', '))
@@ -1232,6 +1257,20 @@ const isCUDModel = (name: string): boolean => {
 
 type ComponentEnums = { [key: string]: string }
 
+/** The polymorphic relationships of a read model that list their targets, by the name of their union type. */
+const polymorphicUnions = (
+  modelName: string,
+  model: Component | undefined,
+): Map<string, { relationship: string; members: string[] }> => {
+  const unions = new Map<string, { relationship: string; members: string[] }>()
+  for (const rel of Object.values(model?.relationships ?? {})) {
+    if (rel.polymorphic && rel.oneOf && !rel.targetExcluded) {
+      unions.set(polymorphicUnionName(modelName, rel.name), { relationship: rel.name, members: rel.oneOf })
+    }
+  }
+  return unions
+}
+
 const templatedComponent = (
   _res: string,
   name: string,
@@ -1288,7 +1327,8 @@ const templatedComponent = (
     if (resName !== 'object') {
       const relStr = cudModel ? 'Rel' : ''
       if (r.polymorphic && r.oneOf) {
-        resName = r.oneOf.map((o) => `${o}${relStr}`).join(' | ')
+        // The read model names the union, declared beside it; a write model takes any target's reference.
+        resName = cudModel ? r.oneOf.map((o) => `${o}${relStr}`).join(' | ') : polymorphicUnionName(name, r.name)
         models.push(...r.oneOf)
       } else {
         resName = Inflector.camelize(Inflector.singularize(r.type))

@@ -436,7 +436,10 @@ const buildRelationship = (
 
   const cardinality = rel.type === 'has_many' ? Cardinality.to_many : Cardinality.to_one
   const className = rel.class_name
-  let polymorphic = rel.polymorphic === true && Array.isArray(rel.enum) && rel.enum.length > 0
+  // An STI relationship counts as non-polymorphic even when `enum` lists its
+  // children: its STI parent type is already their union, and the API applies
+  // `fields[<parent>]` to every child.
+  let polymorphic = rel.polymorphic === true && Array.isArray(rel.enum) && rel.enum.length > 0 && rel.sti !== true
   // For polymorphic relationships use the first enum entry as the canonical
   // `type` (used by the spec generator to pick a concrete relationship
   // import). Non-polymorphic relationships derive from class_name.
@@ -445,7 +448,7 @@ const buildRelationship = (
       ? (rel.enum[0] as string)
       : Inflector.pluralize(Inflector.snakeCase(className))
   let oneOf = polymorphic && rel.enum ? rel.enum.map((e) => Inflector.camelize(Inflector.singularize(e))) : undefined
-  // For STI parents with an empty `enum` (`polymorphic + sti`, e.g.
+  // For STI parents (`polymorphic + sti`, e.g.
   // `order.available_payment_settings`), the rel stays non-polymorphic
   // here. The renderer rewrites the abstract resource's read-model
   // interface into a union of its children — so a single reference to
@@ -578,6 +581,10 @@ const buildComponent = (
   return { attributes, relationships }
 }
 
+/** Name of the union type of a polymorphic relationship's targets, e.g. `OrderPaymentSource`. */
+const polymorphicUnionName = (modelName: string, relName: string): string =>
+  `${modelName}${Inflector.camelize(Inflector.singularize(relName))}`
+
 const buildOperations = (
   ctx: ResourceContext,
   targetVersion: string,
@@ -644,9 +651,6 @@ const buildOperations = (
   }
 
   for (const [relName, rel] of Object.entries(ctx.res.attributes.relationships || {})) {
-    // Polymorphic relationships handle their union inline in the read model
-    // and don't get a dedicated sub-path operation.
-    if (rel.polymorphic === true) continue
     const relationship = buildRelationship(relName, rel, targetVersion, oldestSupported, undefined, excludedClassNames)
     // No relationship at all → own classification is `exclude`, skip.
     if (!relationship) continue
@@ -665,7 +669,12 @@ const buildOperations = (
       name: relName,
       singleton: false,
       id: idVar,
-      responseType: Inflector.camelize(Inflector.singularize(relationship.type)),
+      // A polymorphic relationship answers with any of its targets, which share
+      // no type: the union type its read-model field has.
+      responseType:
+        relationship.polymorphic && relationship.oneOf
+          ? polymorphicUnionName(cam, relName)
+          : Inflector.camelize(Inflector.singularize(relationship.type)),
       relationship,
       deprecated: relationship.deprecated || undefined,
       deprecatedSince: relationship.deprecatedSince,
@@ -859,6 +868,7 @@ export {
   type Component,
   type ComponentMap,
   type Operation,
+  polymorphicUnionName,
   type Relationship,
   type Resource,
 }

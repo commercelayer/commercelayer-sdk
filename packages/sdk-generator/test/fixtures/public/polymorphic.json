@@ -1,0 +1,161 @@
+{
+  "data": [
+    {
+      "id": "container",
+      "type": "resources",
+      "attributes": {
+        "singleton": false,
+        "addon": false,
+        "hidden": false,
+        "actions": ["list", "retrieve"],
+        "fields": {
+          "name": {
+            "type": "string",
+            "fetchable": true
+          }
+        },
+        "relationships": {
+          "sti_enum_rel": {
+            "type": "has_many",
+            "class_name": "StiParent",
+            "fetchable": true,
+            "polymorphic": true,
+            "sti": true,
+            "enum": ["sti_child_ones", "sti_child_twos"]
+          },
+          "sti_rel": {
+            "type": "has_many",
+            "class_name": "StiParent",
+            "fetchable": true,
+            "polymorphic": true,
+            "sti": true
+          },
+          "union_rel": {
+            "type": "has_one",
+            "class_name": "Target",
+            "fetchable": true,
+            "polymorphic": true,
+            "enum": ["target_ones", "target_twos"]
+          },
+          "concrete_rel": {
+            "type": "has_one",
+            "class_name": "TargetOne",
+            "fetchable": true,
+            "polymorphic": true
+          }
+        },
+        "versions": ["2017-08", "2026-05"]
+      },
+      "meta": {
+        "api_versions": ["2017-08", "2026-05"]
+      }
+    },
+    {
+      "id": "sti_parent",
+      "type": "resources",
+      "attributes": {
+        "singleton": false,
+        "addon": false,
+        "hidden": false,
+        "actions": ["list", "retrieve"],
+        "fields": {
+          "name": {
+            "type": "string",
+            "fetchable": true
+          }
+        },
+        "versions": ["2017-08", "2026-05"]
+      },
+      "meta": {
+        "api_versions": ["2017-08", "2026-05"]
+      }
+    },
+    {
+      "id": "sti_child_one",
+      "type": "resources",
+      "attributes": {
+        "singleton": false,
+        "addon": false,
+        "hidden": false,
+        "actions": ["list", "retrieve"],
+        "fields": {
+          "name": {
+            "type": "string",
+            "fetchable": true
+          }
+        },
+        "parent_resource": "sti_parent",
+        "versions": ["2017-08", "2026-05"]
+      },
+      "meta": {
+        "api_versions": ["2017-08", "2026-05"]
+      }
+    },
+    {
+      "id": "sti_child_two",
+      "type": "resources",
+      "attributes": {
+        "singleton": false,
+        "addon": false,
+        "hidden": false,
+        "actions": ["list", "retrieve"],
+        "fields": {
+          "name": {
+            "type": "string",
+            "fetchable": true
+          }
+        },
+        "parent_resource": "sti_parent",
+        "versions": ["2017-08", "2026-05"]
+      },
+      "meta": {
+        "api_versions": ["2017-08", "2026-05"]
+      }
+    },
+    {
+      "id": "target_one",
+      "type": "resources",
+      "attributes": {
+        "singleton": false,
+        "addon": false,
+        "hidden": false,
+        "actions": ["list", "retrieve"],
+        "fields": {
+          "name": {
+            "type": "string",
+            "fetchable": true
+          }
+        },
+        "versions": ["2017-08", "2026-05"]
+      },
+      "meta": {
+        "api_versions": ["2017-08", "2026-05"]
+      }
+    },
+    {
+      "id": "target_two",
+      "type": "resources",
+      "attributes": {
+        "singleton": false,
+        "addon": false,
+        "hidden": false,
+        "actions": ["list", "retrieve"],
+        "fields": {
+          "name": {
+            "type": "string",
+            "fetchable": true
+          }
+        },
+        "versions": ["2017-08", "2026-05"]
+      },
+      "meta": {
+        "api_versions": ["2017-08", "2026-05"]
+      }
+    }
+  ],
+  "meta": {
+    "version": "test-release-1",
+    "record_count": 6,
+    "page_count": 1
+  }
+}

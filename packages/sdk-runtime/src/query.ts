@@ -31,6 +31,16 @@ export interface QueryParamsRetrieve<R extends Resource = Resource> {
   fields?: QueryFields<R>
 }
 
+/**
+ * Query params of a relationship whose resources share no type, e.g. `payment_source`: `fields`
+ * names the type of each list (`{ wire_transfers: ['created_at'] }`), as a bare list would reach
+ * only one of them.
+ */
+export interface QueryParamsRetrieveByType<R extends Resource = Resource>
+  extends Omit<QueryParamsRetrieve<R>, 'fields'> {
+  fields?: QueryRecordFields
+}
+
 type QuerySortType = 'asc' | 'desc'
 type QueryResourceSortable<R extends Resource> = ResourceSortFields[QueryResType<R>]
 type QueryResourceSortableFields<R extends Resource> = StringKey<QueryResourceSortable<R>>
