@@ -880,7 +880,7 @@
                     "live_url_prefix": {
                         "type": "string",
                         "desc": "The prefix of the endpoint used for live transactions.",
-                        "required": "required",
+                        "required": "required, unless test",
                         "creatable": true,
                         "updatable": true,
                         "fetchable": true,
@@ -31250,7 +31250,7 @@
                     "live_url_prefix": {
                         "type": "string",
                         "desc": "The prefix of the endpoint used for live transactions.",
-                        "required": "optional, required for production",
+                        "required": "required, unless test",
                         "creatable": true,
                         "updatable": true,
                         "fetchable": true,
@@ -50960,6 +50960,6 @@
     "meta": {
         "record_count": 152,
         "page_count": 1,
-        "version": "release-v4.1.10"
+        "version": "release-v4.1.12"
     }
 }
