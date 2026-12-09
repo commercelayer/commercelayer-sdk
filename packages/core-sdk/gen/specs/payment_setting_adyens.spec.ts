@@ -37,7 +37,6 @@ describe('PaymentSettingAdyens resource', () => {
   test(resourceType + '.create', async () => {
     const createAttributes = {
       merchant_account: randomValue('string', 'merchant_account'),
-      api_key: randomValue('string', 'api_key'),
     }
 
     const attributes = { ...createAttributes, reference: TestData.reference }

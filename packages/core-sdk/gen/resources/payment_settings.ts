@@ -64,7 +64,7 @@ interface PaymentSettingBase extends Resource {
    */
   gateway_version?: string | null
   /**
-   * The minutes within which a repeated payment operation is deduplicated by the gateway idempotency key. Later attempts get a fresh key.
+   * The minutes within which a repeated payment operation is deduplicated by the gateway idempotency key. Later attempts get a fresh key. A capture or refund identical to one still in progress is refused.
    * @example ```60```
    */
   idempotency_window_mins?: number | null

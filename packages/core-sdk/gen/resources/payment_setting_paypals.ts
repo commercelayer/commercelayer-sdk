@@ -40,7 +40,7 @@ interface PaymentSettingPaypal extends Resource {
    */
   gateway_version?: string | null
   /**
-   * The minutes within which a repeated payment operation is deduplicated by the gateway idempotency key. Later attempts get a fresh key.
+   * The minutes within which a repeated payment operation is deduplicated by the gateway idempotency key. Later attempts get a fresh key. A capture or refund identical to one still in progress is refused.
    * @example ```60```
    */
   idempotency_window_mins?: number | null
@@ -78,6 +78,11 @@ interface PaymentSettingPaypal extends Resource {
    */
   disabled_at?: string | null
   /**
+   * Indicates whether the organization owner and admins are emailed when the gateway notifications are repeatedly rejected for an invalid signature.
+   * @example ```true```
+   */
+  webhook_alerts?: boolean | null
+  /**
    * The gateway client ID.
    * @example ```"xxxx-yyyy-zzzz"```
    */
@@ -109,7 +114,7 @@ interface PaymentSettingPaypalCreate extends ResourceCreate {
    */
   gateway_version?: string | null
   /**
-   * The minutes within which a repeated payment operation is deduplicated by the gateway idempotency key. Later attempts get a fresh key.
+   * The minutes within which a repeated payment operation is deduplicated by the gateway idempotency key. Later attempts get a fresh key. A capture or refund identical to one still in progress is refused.
    * @example ```60```
    */
   idempotency_window_mins?: number | null
@@ -136,6 +141,11 @@ interface PaymentSettingPaypalCreate extends ResourceCreate {
    * @example ```true```
    */
   _enable?: boolean | null
+  /**
+   * Indicates whether the organization owner and admins are emailed when the gateway notifications are repeatedly rejected for an invalid signature.
+   * @example ```true```
+   */
+  webhook_alerts?: boolean | null
   /**
    * Send this attribute if you want to validate the payment gateway credentials using the gateway’s own APIs.
    * @example ```true```
@@ -160,7 +170,7 @@ interface PaymentSettingPaypalUpdate extends ResourceUpdate {
    */
   gateway_version?: string | null
   /**
-   * The minutes within which a repeated payment operation is deduplicated by the gateway idempotency key. Later attempts get a fresh key.
+   * The minutes within which a repeated payment operation is deduplicated by the gateway idempotency key. Later attempts get a fresh key. A capture or refund identical to one still in progress is refused.
    * @example ```60```
    */
   idempotency_window_mins?: number | null
@@ -187,6 +197,11 @@ interface PaymentSettingPaypalUpdate extends ResourceUpdate {
    * @example ```true```
    */
   _enable?: boolean | null
+  /**
+   * Indicates whether the organization owner and admins are emailed when the gateway notifications are repeatedly rejected for an invalid signature.
+   * @example ```true```
+   */
+  webhook_alerts?: boolean | null
   /**
    * Send this attribute if you want to validate the payment gateway credentials using the gateway’s own APIs.
    * @example ```true```

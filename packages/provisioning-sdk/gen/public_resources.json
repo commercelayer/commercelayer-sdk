@@ -54,7 +54,7 @@
                     },
                     "redirect_uri": {
                         "type": "string",
-                        "desc": "The API credential redirect URI.",
+                        "desc": "The API credential redirect URI. It must be an HTTPS URI, unless its host is a loopback address (localhost, 127.0.0.1 or [::1]) used by a local OAuth client.",
                         "creatable": true,
                         "updatable": true,
                         "fetchable": true,

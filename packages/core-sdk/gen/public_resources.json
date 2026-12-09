@@ -880,7 +880,7 @@
                     "live_url_prefix": {
                         "type": "string",
                         "desc": "The prefix of the endpoint used for live transactions.",
-                        "required": "required",
+                        "required": "required, unless test",
                         "creatable": true,
                         "updatable": true,
                         "fetchable": true,
@@ -30377,7 +30377,7 @@
                     },
                     "expires_at": {
                         "type": "string",
-                        "desc": "Time at which this payment session will expire. Set automatically from the payment setting's own expiration window when not provided, and left blank only by the settings that have no gateway behind them.",
+                        "desc": "Time after which this payment session can no longer be authorized; captures, voids and refunds of an existing authorization are still allowed. Set automatically from the payment setting's own expiration window when not provided, and left blank only by the settings that have no gateway behind them.",
                         "required": "optional, default depends on the payment setting",
                         "creatable": true,
                         "updatable": true,
@@ -30670,7 +30670,7 @@
                     },
                     "idempotency_window_mins": {
                         "type": "integer",
-                        "desc": "The minutes within which a repeated payment operation is deduplicated by the gateway idempotency key. Later attempts get a fresh key.",
+                        "desc": "The minutes within which a repeated payment operation is deduplicated by the gateway idempotency key. Later attempts get a fresh key. A capture or refund identical to one still in progress is refused.",
                         "required": "optional, default is one hour (60 minutes)",
                         "default": 60,
                         "creatable": true,
@@ -31005,7 +31005,7 @@
                     },
                     "idempotency_window_mins": {
                         "type": "integer",
-                        "desc": "The minutes within which a repeated payment operation is deduplicated by the gateway idempotency key. Later attempts get a fresh key.",
+                        "desc": "The minutes within which a repeated payment operation is deduplicated by the gateway idempotency key. Later attempts get a fresh key. A capture or refund identical to one still in progress is refused.",
                         "required": "optional, default is one hour (60 minutes)",
                         "default": 60,
                         "creatable": true,
@@ -31190,6 +31190,18 @@
                             "foo": "bar"
                         }
                     },
+                    "webhook_alerts": {
+                        "type": "boolean",
+                        "desc": "Indicates whether the organization owner and admins are emailed when the gateway notifications are repeatedly rejected for an invalid signature.",
+                        "required": "optional, default is true",
+                        "default": true,
+                        "creatable": true,
+                        "updatable": true,
+                        "fetchable": true,
+                        "filterable": false,
+                        "sortable": false,
+                        "example": "true"
+                    },
                     "_check": {
                         "type": "boolean",
                         "trigger": true,
@@ -31226,8 +31238,8 @@
                     },
                     "api_key": {
                         "type": "string",
-                        "desc": "The gateway API key.",
-                        "required": "required",
+                        "desc": "The gateway API key, not needed when the account is connected with OAuth.",
+                        "required": "optional, required unless connected with OAuth",
                         "creatable": true,
                         "updatable": true,
                         "fetchable": false,
@@ -31250,7 +31262,7 @@
                     "live_url_prefix": {
                         "type": "string",
                         "desc": "The prefix of the endpoint used for live transactions.",
-                        "required": "optional, required for production",
+                        "required": "required, unless test",
                         "creatable": true,
                         "updatable": true,
                         "fetchable": true,
@@ -31301,6 +31313,42 @@
                         "sortable": false,
                         "confidential": true,
                         "example": "xxxx-yyyy-zzzz"
+                    },
+                    "oauth_authorization_code": {
+                        "type": "string",
+                        "desc": "The authorization code returned by Adyen at the end of the OAuth connect flow, exchanged for the access and refresh tokens used in place of the API key.",
+                        "required": "optional",
+                        "creatable": true,
+                        "updatable": true,
+                        "fetchable": false,
+                        "filterable": false,
+                        "sortable": false,
+                        "exportable": false,
+                        "confidential": true,
+                        "example": "xxxx-yyyy-zzzz"
+                    },
+                    "oauth_code_verifier": {
+                        "type": "string",
+                        "desc": "The PKCE code verifier used to start the OAuth connect flow, required together with the authorization code.",
+                        "required": "optional",
+                        "creatable": true,
+                        "updatable": true,
+                        "fetchable": false,
+                        "filterable": false,
+                        "sortable": false,
+                        "exportable": false,
+                        "confidential": true,
+                        "example": "xxxx-yyyy-zzzz"
+                    },
+                    "oauth_connected": {
+                        "type": "boolean",
+                        "desc": "Indicates if the Adyen account is connected with OAuth instead of an API key.",
+                        "creatable": false,
+                        "updatable": false,
+                        "fetchable": true,
+                        "filterable": false,
+                        "sortable": false,
+                        "example": true
                     }
                 },
                 "relationships": {
@@ -31452,7 +31500,7 @@
                     },
                     "idempotency_window_mins": {
                         "type": "integer",
-                        "desc": "The minutes within which a repeated payment operation is deduplicated by the gateway idempotency key. Later attempts get a fresh key.",
+                        "desc": "The minutes within which a repeated payment operation is deduplicated by the gateway idempotency key. Later attempts get a fresh key. A capture or refund identical to one still in progress is refused.",
                         "required": "optional, default is one hour (60 minutes)",
                         "default": 60,
                         "creatable": true,
@@ -31636,6 +31684,18 @@
                         "example": {
                             "foo": "bar"
                         }
+                    },
+                    "webhook_alerts": {
+                        "type": "boolean",
+                        "desc": "Indicates whether the organization owner and admins are emailed when the gateway notifications are repeatedly rejected for an invalid signature.",
+                        "required": "optional, default is true",
+                        "default": true,
+                        "creatable": true,
+                        "updatable": true,
+                        "fetchable": true,
+                        "filterable": false,
+                        "sortable": false,
+                        "example": "true"
                     },
                     "_check": {
                         "type": "boolean",
@@ -31868,7 +31928,7 @@
                     },
                     "idempotency_window_mins": {
                         "type": "integer",
-                        "desc": "The minutes within which a repeated payment operation is deduplicated by the gateway idempotency key. Later attempts get a fresh key.",
+                        "desc": "The minutes within which a repeated payment operation is deduplicated by the gateway idempotency key. Later attempts get a fresh key. A capture or refund identical to one still in progress is refused.",
                         "required": "optional, default is one hour (60 minutes)",
                         "default": 60,
                         "creatable": true,
@@ -32052,6 +32112,18 @@
                         "example": {
                             "foo": "bar"
                         }
+                    },
+                    "webhook_alerts": {
+                        "type": "boolean",
+                        "desc": "Indicates whether the organization owner and admins are emailed when the gateway notifications are repeatedly rejected for an invalid signature.",
+                        "required": "optional, default is true",
+                        "default": true,
+                        "creatable": true,
+                        "updatable": true,
+                        "fetchable": true,
+                        "filterable": false,
+                        "sortable": false,
+                        "example": "true"
                     },
                     "_check": {
                         "type": "boolean",
@@ -32304,7 +32376,7 @@
                     },
                     "idempotency_window_mins": {
                         "type": "integer",
-                        "desc": "The minutes within which a repeated payment operation is deduplicated by the gateway idempotency key. Later attempts get a fresh key.",
+                        "desc": "The minutes within which a repeated payment operation is deduplicated by the gateway idempotency key. Later attempts get a fresh key. A capture or refund identical to one still in progress is refused.",
                         "required": "optional, default is one hour (60 minutes)",
                         "default": 60,
                         "creatable": true,
@@ -32488,6 +32560,18 @@
                         "example": {
                             "foo": "bar"
                         }
+                    },
+                    "webhook_alerts": {
+                        "type": "boolean",
+                        "desc": "Indicates whether the organization owner and admins are emailed when the gateway notifications are repeatedly rejected for an invalid signature.",
+                        "required": "optional, default is true",
+                        "default": true,
+                        "creatable": true,
+                        "updatable": true,
+                        "fetchable": true,
+                        "filterable": false,
+                        "sortable": false,
+                        "example": "true"
                     },
                     "circuit_state": {
                         "type": "string",
@@ -32793,7 +32877,7 @@
                     },
                     "idempotency_window_mins": {
                         "type": "integer",
-                        "desc": "The minutes within which a repeated payment operation is deduplicated by the gateway idempotency key. Later attempts get a fresh key.",
+                        "desc": "The minutes within which a repeated payment operation is deduplicated by the gateway idempotency key. Later attempts get a fresh key. A capture or refund identical to one still in progress is refused.",
                         "required": "optional, default is one hour (60 minutes)",
                         "default": 60,
                         "creatable": true,
@@ -33128,7 +33212,7 @@
                     },
                     "idempotency_window_mins": {
                         "type": "integer",
-                        "desc": "The minutes within which a repeated payment operation is deduplicated by the gateway idempotency key. Later attempts get a fresh key.",
+                        "desc": "The minutes within which a repeated payment operation is deduplicated by the gateway idempotency key. Later attempts get a fresh key. A capture or refund identical to one still in progress is refused.",
                         "required": "optional, default is one hour (60 minutes)",
                         "default": 60,
                         "creatable": true,
@@ -33463,7 +33547,7 @@
                     },
                     "idempotency_window_mins": {
                         "type": "integer",
-                        "desc": "The minutes within which a repeated payment operation is deduplicated by the gateway idempotency key. Later attempts get a fresh key.",
+                        "desc": "The minutes within which a repeated payment operation is deduplicated by the gateway idempotency key. Later attempts get a fresh key. A capture or refund identical to one still in progress is refused.",
                         "required": "optional, default is one hour (60 minutes)",
                         "default": 60,
                         "creatable": true,
@@ -33647,6 +33731,18 @@
                         "example": {
                             "foo": "bar"
                         }
+                    },
+                    "webhook_alerts": {
+                        "type": "boolean",
+                        "desc": "Indicates whether the organization owner and admins are emailed when the gateway notifications are repeatedly rejected for an invalid signature.",
+                        "required": "optional, default is true",
+                        "default": true,
+                        "creatable": true,
+                        "updatable": true,
+                        "fetchable": true,
+                        "filterable": false,
+                        "sortable": false,
+                        "example": "true"
                     },
                     "_check": {
                         "type": "boolean",
@@ -33865,7 +33961,7 @@
                     },
                     "idempotency_window_mins": {
                         "type": "integer",
-                        "desc": "The minutes within which a repeated payment operation is deduplicated by the gateway idempotency key. Later attempts get a fresh key.",
+                        "desc": "The minutes within which a repeated payment operation is deduplicated by the gateway idempotency key. Later attempts get a fresh key. A capture or refund identical to one still in progress is refused.",
                         "required": "optional, default is one hour (60 minutes)",
                         "default": 60,
                         "creatable": true,
@@ -34049,6 +34145,18 @@
                         "example": {
                             "foo": "bar"
                         }
+                    },
+                    "webhook_alerts": {
+                        "type": "boolean",
+                        "desc": "Indicates whether the organization owner and admins are emailed when the gateway notifications are repeatedly rejected for an invalid signature.",
+                        "required": "optional, default is true",
+                        "default": true,
+                        "creatable": true,
+                        "updatable": true,
+                        "fetchable": true,
+                        "filterable": false,
+                        "sortable": false,
+                        "example": "true"
                     },
                     "_check": {
                         "type": "boolean",
@@ -50960,6 +51068,6 @@
     "meta": {
         "record_count": 152,
         "page_count": 1,
-        "version": "release-v4.1.10"
+        "version": "pre-release-v4.1.14-milestone.1"
     }
 }

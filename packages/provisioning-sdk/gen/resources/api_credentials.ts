@@ -45,7 +45,7 @@ interface ApiCredential extends Resource {
    */
   confidential: boolean
   /**
-   * The API credential redirect URI.
+   * The API credential redirect URI. It must be an HTTPS URI, unless its host is a loopback address (localhost, 127.0.0.1 or [::1]) used by a local OAuth client.
    * @example ```"https://bluebrand.com/img/logo.svg"```
    */
   redirect_uri?: string | null
@@ -110,7 +110,7 @@ interface ApiCredentialCreate extends ResourceCreate {
    */
   kind: string
   /**
-   * The API credential redirect URI.
+   * The API credential redirect URI. It must be an HTTPS URI, unless its host is a loopback address (localhost, 127.0.0.1 or [::1]) used by a local OAuth client.
    * @example ```"https://bluebrand.com/img/logo.svg"```
    */
   redirect_uri?: string | null
@@ -140,7 +140,7 @@ interface ApiCredentialUpdate extends ResourceUpdate {
    */
   name?: string | null
   /**
-   * The API credential redirect URI.
+   * The API credential redirect URI. It must be an HTTPS URI, unless its host is a loopback address (localhost, 127.0.0.1 or [::1]) used by a local OAuth client.
    * @example ```"https://bluebrand.com/img/logo.svg"```
    */
   redirect_uri?: string | null

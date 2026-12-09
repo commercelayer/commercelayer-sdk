@@ -43,7 +43,7 @@ interface PaymentSettingExternal extends Resource {
    */
   gateway_version?: string | null
   /**
-   * The minutes within which a repeated payment operation is deduplicated by the gateway idempotency key. Later attempts get a fresh key.
+   * The minutes within which a repeated payment operation is deduplicated by the gateway idempotency key. Later attempts get a fresh key. A capture or refund identical to one still in progress is refused.
    * @example ```60```
    */
   idempotency_window_mins?: number | null
@@ -80,6 +80,11 @@ interface PaymentSettingExternal extends Resource {
    * @example ```"2018-01-01T12:00:00.000Z"```
    */
   disabled_at?: string | null
+  /**
+   * Indicates whether the organization owner and admins are emailed when the gateway notifications are repeatedly rejected for an invalid signature.
+   * @example ```true```
+   */
+  webhook_alerts?: boolean | null
   /**
    * The circuit breaker state, by default it is 'closed'. It can become 'open' once the number of consecutive failures overlaps the specified threshold, in such case no further calls to the failing callback are made.
    * @example ```"closed"```
@@ -152,7 +157,7 @@ interface PaymentSettingExternalCreate extends ResourceCreate {
    */
   gateway_version?: string | null
   /**
-   * The minutes within which a repeated payment operation is deduplicated by the gateway idempotency key. Later attempts get a fresh key.
+   * The minutes within which a repeated payment operation is deduplicated by the gateway idempotency key. Later attempts get a fresh key. A capture or refund identical to one still in progress is refused.
    * @example ```60```
    */
   idempotency_window_mins?: number | null
@@ -179,6 +184,11 @@ interface PaymentSettingExternalCreate extends ResourceCreate {
    * @example ```true```
    */
   _enable?: boolean | null
+  /**
+   * Indicates whether the organization owner and admins are emailed when the gateway notifications are repeatedly rejected for an invalid signature.
+   * @example ```true```
+   */
+  webhook_alerts?: boolean | null
   /**
    * List of related resources that will be included in the request to the external callback. Please do consult the documentation to check on which resource the includes are related (i.e. the order) and the defaults in case no list is provided.
    * @example ```["order.line_item_options"]```
@@ -223,7 +233,7 @@ interface PaymentSettingExternalUpdate extends ResourceUpdate {
    */
   gateway_version?: string | null
   /**
-   * The minutes within which a repeated payment operation is deduplicated by the gateway idempotency key. Later attempts get a fresh key.
+   * The minutes within which a repeated payment operation is deduplicated by the gateway idempotency key. Later attempts get a fresh key. A capture or refund identical to one still in progress is refused.
    * @example ```60```
    */
   idempotency_window_mins?: number | null
@@ -250,6 +260,11 @@ interface PaymentSettingExternalUpdate extends ResourceUpdate {
    * @example ```true```
    */
   _enable?: boolean | null
+  /**
+   * Indicates whether the organization owner and admins are emailed when the gateway notifications are repeatedly rejected for an invalid signature.
+   * @example ```true```
+   */
+  webhook_alerts?: boolean | null
   /**
    * Send this attribute if you want to reset the circuit breaker associated to this resource to 'closed' state and zero failures count. Cannot be passed by sales channels.
    * @example ```true```
