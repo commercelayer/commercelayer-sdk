@@ -20,7 +20,7 @@ import {
   randomValue,
   TestData,
 } from '../../test/common'
-import { order_amount_promotion_rules, percentage_discount_promotions } from '../api'
+import { order_amount_promotion_rules, promotions } from '../api'
 import type { OrderAmountPromotionRule } from '../model'
 
 let cl: CommerceLayerSingleClient
@@ -36,7 +36,7 @@ describe('OrderAmountPromotionRules resource', () => {
   /* spec.create.start */
   test(resourceType + '.create', async () => {
     const createAttributes = {
-      promotion: percentage_discount_promotions.relationship(TestData.id),
+      promotion: promotions.relationship(TestData.id),
     }
 
     const attributes = { ...createAttributes, reference: TestData.reference }
@@ -200,6 +200,25 @@ describe('OrderAmountPromotionRules resource', () => {
     expect(order_amount_promotion_rules.type()).toBe(resourceType)
   })
   /* spec.instance stop */
+
+  /* relationship.promotion start */
+  test(resourceType + '.promotion', async () => {
+    const id = TestData.id
+    const params = { fields: { promotions: CommonData.paramsFields } }
+
+    const _intId = cl.addRequestInterceptor((request) => {
+      expect(request.options.method).toBe('GET')
+      checkCommon(request, resourcePath, id, currentAccessToken, 'promotion')
+      checkCommonParams(request, params)
+      return interceptRequest()
+    })
+
+    await order_amount_promotion_rules
+      .promotion(id, params, CommonData.options)
+      .catch(handleError)
+      .finally(() => cl.removeInterceptor('request'))
+  })
+  /* relationship.promotion stop */
 
   /* relationship.event_stores start */
   test(resourceType + '.event_stores', async () => {

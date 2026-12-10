@@ -225,6 +225,25 @@ describe('FreeShippingPromotions resource', () => {
   })
   /* relationship.market stop */
 
+  /* relationship.promotion_rules start */
+  test(resourceType + '.promotion_rules', async () => {
+    const id = TestData.id
+    const params = { fields: { promotion_rules: CommonData.paramsFields } }
+
+    const _intId = cl.addRequestInterceptor((request) => {
+      expect(request.options.method).toBe('GET')
+      checkCommon(request, resourcePath, id, currentAccessToken, 'promotion_rules')
+      checkCommonParams(request, params)
+      return interceptRequest()
+    })
+
+    await free_shipping_promotions
+      .promotion_rules(id, params, CommonData.options)
+      .catch(handleError)
+      .finally(() => cl.removeInterceptor('request'))
+  })
+  /* relationship.promotion_rules stop */
+
   /* relationship.order_amount_promotion_rule start */
   test(resourceType + '.order_amount_promotion_rule', async () => {
     const id = TestData.id

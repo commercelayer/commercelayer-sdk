@@ -20,7 +20,7 @@ import {
   randomValue,
   TestData,
 } from '../../test/common'
-import { avalara_accounts, skus, tax_categories } from '../api'
+import { skus, tax_calculators, tax_categories } from '../api'
 import type { TaxCategory } from '../model'
 
 let cl: CommerceLayerSingleClient
@@ -38,7 +38,7 @@ describe('TaxCategories resource', () => {
     const createAttributes = {
       code: randomValue('string', 'code'),
       sku: skus.relationship(TestData.id),
-      tax_calculator: avalara_accounts.relationship(TestData.id),
+      tax_calculator: tax_calculators.relationship(TestData.id),
     }
 
     const attributes = { ...createAttributes, reference: TestData.reference }
@@ -221,6 +221,25 @@ describe('TaxCategories resource', () => {
       .finally(() => cl.removeInterceptor('request'))
   })
   /* relationship.sku stop */
+
+  /* relationship.tax_calculator start */
+  test(resourceType + '.tax_calculator', async () => {
+    const id = TestData.id
+    const params = { fields: { tax_calculators: CommonData.paramsFields } }
+
+    const _intId = cl.addRequestInterceptor((request) => {
+      expect(request.options.method).toBe('GET')
+      checkCommon(request, resourcePath, id, currentAccessToken, 'tax_calculator')
+      checkCommonParams(request, params)
+      return interceptRequest()
+    })
+
+    await tax_categories
+      .tax_calculator(id, params, CommonData.options)
+      .catch(handleError)
+      .finally(() => cl.removeInterceptor('request'))
+  })
+  /* relationship.tax_calculator stop */
 
   /* relationship.attachments start */
   test(resourceType + '.attachments', async () => {

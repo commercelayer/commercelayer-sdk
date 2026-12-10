@@ -1,4 +1,4 @@
-import type { QueryParamsList, QueryParamsRetrieve } from '@runtime/query'
+import type { QueryParamsList, QueryParamsRetrieve, QueryParamsRetrieveByType } from '@runtime/query'
 import type {
   ListResponse,
   Resource,
@@ -107,18 +107,7 @@ interface Refund extends Resource {
   additional_data?: Record<string, any> | null
 
   order?: Order | null
-  payment_source?:
-    | AdyenPayment
-    | AxervePayment
-    | BraintreePayment
-    | CheckoutComPayment
-    | ExternalPayment
-    | KlarnaPayment
-    | PaypalPayment
-    | SatispayPayment
-    | StripePayment
-    | WireTransfer
-    | null
+  payment_source?: RefundPaymentSource | null
   attachments?: Attachment[] | null
   events?: Event[] | null
   event_stores?: EventStore[] | null
@@ -137,6 +126,19 @@ interface RefundUpdate extends ResourceUpdate {
    */
   _forward?: boolean | null
 }
+
+/** A resource that `Refund.payment_source` can hold. */
+type RefundPaymentSource =
+  | AdyenPayment
+  | AxervePayment
+  | BraintreePayment
+  | CheckoutComPayment
+  | ExternalPayment
+  | KlarnaPayment
+  | PaypalPayment
+  | SatispayPayment
+  | StripePayment
+  | WireTransfer
 
 /** @deprecated Deprecated in API version 2026-05. */
 class Refunds extends ApiResource<Refund> {
@@ -162,6 +164,20 @@ class Refunds extends ApiResource<Refund> {
       params,
       options,
     ) as unknown as Order
+  }
+
+  async payment_source(
+    refundId: string | Refund,
+    params?: QueryParamsRetrieveByType<RefundPaymentSource>,
+    options?: ResourcesConfig,
+  ): Promise<RefundPaymentSource> {
+    const _refundId = (refundId as Refund).id || (refundId as string)
+    return this.resources.fetch<RefundPaymentSource>(
+      { type: 'adyen_payments' },
+      `refunds/${_refundId}/payment_source`,
+      params,
+      options,
+    ) as unknown as RefundPaymentSource
   }
 
   async attachments(
@@ -266,4 +282,4 @@ class Refunds extends ApiResource<Refund> {
 const instance = new Refunds()
 export default instance
 
-export type { Refund, Refunds, RefundType, RefundUpdate }
+export type { Refund, RefundPaymentSource, Refunds, RefundType, RefundUpdate }

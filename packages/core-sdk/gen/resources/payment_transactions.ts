@@ -182,6 +182,20 @@ class PaymentTransactions extends ApiResource<PaymentTransaction> {
     ) as unknown as Order
   }
 
+  async payment_setting(
+    paymentTransactionId: string | PaymentTransaction,
+    params?: QueryParamsRetrieve<PaymentSetting>,
+    options?: ResourcesConfig,
+  ): Promise<PaymentSetting> {
+    const _paymentTransactionId = (paymentTransactionId as PaymentTransaction).id || (paymentTransactionId as string)
+    return this.resources.fetch<PaymentSetting>(
+      { type: 'payment_settings' },
+      `payment_transactions/${_paymentTransactionId}/payment_setting`,
+      params,
+      options,
+    ) as unknown as PaymentSetting
+  }
+
   async attachments(
     paymentTransactionId: string | PaymentTransaction,
     params?: QueryParamsList<Attachment>,

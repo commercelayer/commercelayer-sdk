@@ -204,6 +204,25 @@ describe('Links resource', () => {
   })
   /* spec.instance stop */
 
+  /* relationship.item start */
+  test(resourceType + '.item', async () => {
+    const id = TestData.id
+    const params = { fields: { orders: CommonData.paramsFields } }
+
+    const _intId = cl.addRequestInterceptor((request) => {
+      expect(request.options.method).toBe('GET')
+      checkCommon(request, resourcePath, id, currentAccessToken, 'item')
+      checkCommonParams(request, params)
+      return interceptRequest()
+    })
+
+    await links
+      .item(id, params, CommonData.options)
+      .catch(handleError)
+      .finally(() => cl.removeInterceptor('request'))
+  })
+  /* relationship.item stop */
+
   /* relationship.events start */
   test(resourceType + '.events', async () => {
     const id = TestData.id

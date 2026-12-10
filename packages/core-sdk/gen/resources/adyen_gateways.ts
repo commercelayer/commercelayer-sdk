@@ -59,7 +59,7 @@ interface AdyenGateway extends Resource {
    * The prefix of the endpoint used for live transactions.
    * @example ```"1797a841fbb37ca7-AdyenDemo"```
    */
-  live_url_prefix: string
+  live_url_prefix?: string | null
   /**
    * The checkout API version, supported range is from 66 to 71, default is 71.
    * @example ```71```
@@ -160,7 +160,7 @@ interface AdyenGatewayCreate extends ResourceCreate {
    * The prefix of the endpoint used for live transactions.
    * @example ```"1797a841fbb37ca7-AdyenDemo"```
    */
-  live_url_prefix: string
+  live_url_prefix?: string | null
   /**
    * The checkout API version, supported range is from 66 to 71, default is 71.
    * @example ```71```

@@ -202,6 +202,25 @@ describe('Notifications resource', () => {
   })
   /* spec.instance stop */
 
+  /* relationship.notifiable start */
+  test(resourceType + '.notifiable', async () => {
+    const id = TestData.id
+    const params = { fields: { line_items: CommonData.paramsFields } }
+
+    const _intId = cl.addRequestInterceptor((request) => {
+      expect(request.options.method).toBe('GET')
+      checkCommon(request, resourcePath, id, currentAccessToken, 'notifiable')
+      checkCommonParams(request, params)
+      return interceptRequest()
+    })
+
+    await notifications
+      .notifiable(id, params, CommonData.options)
+      .catch(handleError)
+      .finally(() => cl.removeInterceptor('request'))
+  })
+  /* relationship.notifiable stop */
+
   /* relationship.event_stores start */
   test(resourceType + '.event_stores', async () => {
     const id = TestData.id

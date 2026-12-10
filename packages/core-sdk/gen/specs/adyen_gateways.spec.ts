@@ -39,7 +39,6 @@ describe('AdyenGateways resource', () => {
       name: randomValue('string', 'name'),
       merchant_account: randomValue('string', 'merchant_account'),
       api_key: randomValue('string', 'api_key'),
-      live_url_prefix: randomValue('string', 'live_url_prefix'),
       adyen_payments: [adyen_payments.relationship(TestData.id)],
     }
 

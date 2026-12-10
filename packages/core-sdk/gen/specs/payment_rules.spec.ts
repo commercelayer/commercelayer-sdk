@@ -203,6 +203,25 @@ describe('PaymentRules resource', () => {
   })
   /* spec.instance stop */
 
+  /* relationship.ruleable start */
+  test(resourceType + '.ruleable', async () => {
+    const id = TestData.id
+    const params = { fields: { markets: CommonData.paramsFields } }
+
+    const _intId = cl.addRequestInterceptor((request) => {
+      expect(request.options.method).toBe('GET')
+      checkCommon(request, resourcePath, id, currentAccessToken, 'ruleable')
+      checkCommonParams(request, params)
+      return interceptRequest()
+    })
+
+    await payment_rules
+      .ruleable(id, params, CommonData.options)
+      .catch(handleError)
+      .finally(() => cl.removeInterceptor('request'))
+  })
+  /* relationship.ruleable stop */
+
   /* relationship.event_stores start */
   test(resourceType + '.event_stores', async () => {
     const id = TestData.id

@@ -1,4 +1,4 @@
-import type { QueryParamsList, QueryParamsRetrieve } from '@runtime/query'
+import type { QueryParamsList, QueryParamsRetrieve, QueryParamsRetrieveByType } from '@runtime/query'
 import type {
   ListResponse,
   Resource,
@@ -95,7 +95,7 @@ interface Link extends Resource {
    */
   disabled_at?: string | null
 
-  item?: Order | Sku | SkuList | null
+  item?: LinkItem | null
   events?: Event[] | null
   event_stores?: EventStore[] | null
 }
@@ -205,6 +205,9 @@ interface LinkUpdate extends ResourceUpdate {
   item?: OrderRel | SkuRel | SkuListRel | null
 }
 
+/** A resource that `Link.item` can hold. */
+type LinkItem = Order | Sku | SkuList
+
 class Links extends ApiResource<Link> {
   static readonly TYPE: LinkType = 'links' as const
 
@@ -218,6 +221,20 @@ class Links extends ApiResource<Link> {
 
   async delete(id: string | ResourceId, options?: ResourcesConfig): Promise<void> {
     await this.resources.delete(typeof id === 'string' ? { id, type: Links.TYPE } : id, options)
+  }
+
+  async item(
+    linkId: string | Link,
+    params?: QueryParamsRetrieveByType<LinkItem>,
+    options?: ResourcesConfig,
+  ): Promise<LinkItem> {
+    const _linkId = (linkId as Link).id || (linkId as string)
+    return this.resources.fetch<LinkItem>(
+      { type: 'orders' },
+      `links/${_linkId}/item`,
+      params,
+      options,
+    ) as unknown as LinkItem
   }
 
   async events(
@@ -284,4 +301,4 @@ class Links extends ApiResource<Link> {
 const instance = new Links()
 export default instance
 
-export type { Link, LinkCreate, Links, LinkType, LinkUpdate }
+export type { Link, LinkCreate, LinkItem, Links, LinkType, LinkUpdate }

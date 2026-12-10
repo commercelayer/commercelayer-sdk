@@ -241,6 +241,25 @@ describe('CustomerPaymentSources resource', () => {
   })
   /* relationship.payment_method stop */
 
+  /* relationship.payment_source start */
+  test(resourceType + '.payment_source', async () => {
+    const id = TestData.id
+    const params = { fields: { adyen_payments: CommonData.paramsFields } }
+
+    const _intId = cl.addRequestInterceptor((request) => {
+      expect(request.options.method).toBe('GET')
+      checkCommon(request, resourcePath, id, currentAccessToken, 'payment_source')
+      checkCommonParams(request, params)
+      return interceptRequest()
+    })
+
+    await customer_payment_sources
+      .payment_source(id, params, CommonData.options)
+      .catch(handleError)
+      .finally(() => cl.removeInterceptor('request'))
+  })
+  /* relationship.payment_source stop */
+
   /* relationship.event_stores start */
   test(resourceType + '.event_stores', async () => {
     const id = TestData.id

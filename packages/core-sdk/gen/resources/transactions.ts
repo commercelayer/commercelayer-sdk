@@ -1,4 +1,4 @@
-import type { QueryParamsList, QueryParamsRetrieve } from '@runtime/query'
+import type { QueryParamsList, QueryParamsRetrieve, QueryParamsRetrieveByType } from '@runtime/query'
 import type {
   ListResponse,
   Resource,
@@ -110,22 +110,24 @@ interface TransactionBase extends Resource {
   additional_data?: Record<string, any> | null
 
   order?: Order | null
-  payment_source?:
-    | AdyenPayment
-    | AxervePayment
-    | BraintreePayment
-    | CheckoutComPayment
-    | ExternalPayment
-    | KlarnaPayment
-    | PaypalPayment
-    | SatispayPayment
-    | StripePayment
-    | WireTransfer
-    | null
+  payment_source?: TransactionPaymentSource | null
   attachments?: Attachment[] | null
   events?: Event[] | null
   event_stores?: EventStore[] | null
 }
+
+/** A resource that `Transaction.payment_source` can hold. */
+type TransactionPaymentSource =
+  | AdyenPayment
+  | AxervePayment
+  | BraintreePayment
+  | CheckoutComPayment
+  | ExternalPayment
+  | KlarnaPayment
+  | PaypalPayment
+  | SatispayPayment
+  | StripePayment
+  | WireTransfer
 
 /** @deprecated Deprecated in API version 2026-05. */
 class Transactions extends ApiResource<Transaction> {
@@ -143,6 +145,20 @@ class Transactions extends ApiResource<Transaction> {
       params,
       options,
     ) as unknown as Order
+  }
+
+  async payment_source(
+    transactionId: string | Transaction,
+    params?: QueryParamsRetrieveByType<TransactionPaymentSource>,
+    options?: ResourcesConfig,
+  ): Promise<TransactionPaymentSource> {
+    const _transactionId = (transactionId as Transaction).id || (transactionId as string)
+    return this.resources.fetch<TransactionPaymentSource>(
+      { type: 'adyen_payments' },
+      `transactions/${_transactionId}/payment_source`,
+      params,
+      options,
+    ) as unknown as TransactionPaymentSource
   }
 
   async attachments(
@@ -211,4 +227,4 @@ class Transactions extends ApiResource<Transaction> {
 const instance = new Transactions()
 export default instance
 
-export type { Transaction, Transactions, TransactionType }
+export type { Transaction, TransactionPaymentSource, Transactions, TransactionType }

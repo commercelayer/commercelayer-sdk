@@ -363,6 +363,20 @@ class ExternalPromotions extends ApiResource<ExternalPromotion> {
     ) as unknown as Market
   }
 
+  async promotion_rules(
+    externalPromotionId: string | ExternalPromotion,
+    params?: QueryParamsList<PromotionRule>,
+    options?: ResourcesConfig,
+  ): Promise<ListResponse<PromotionRule>> {
+    const _externalPromotionId = (externalPromotionId as ExternalPromotion).id || (externalPromotionId as string)
+    return this.resources.fetch<PromotionRule>(
+      { type: 'promotion_rules' },
+      `external_promotions/${_externalPromotionId}/promotion_rules`,
+      params,
+      options,
+    ) as unknown as ListResponse<PromotionRule>
+  }
+
   async order_amount_promotion_rule(
     externalPromotionId: string | ExternalPromotion,
     params?: QueryParamsRetrieve<OrderAmountPromotionRule>,

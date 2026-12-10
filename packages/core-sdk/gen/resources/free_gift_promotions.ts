@@ -320,6 +320,20 @@ class FreeGiftPromotions extends ApiResource<FreeGiftPromotion> {
     ) as unknown as Market
   }
 
+  async promotion_rules(
+    freeGiftPromotionId: string | FreeGiftPromotion,
+    params?: QueryParamsList<PromotionRule>,
+    options?: ResourcesConfig,
+  ): Promise<ListResponse<PromotionRule>> {
+    const _freeGiftPromotionId = (freeGiftPromotionId as FreeGiftPromotion).id || (freeGiftPromotionId as string)
+    return this.resources.fetch<PromotionRule>(
+      { type: 'promotion_rules' },
+      `free_gift_promotions/${_freeGiftPromotionId}/promotion_rules`,
+      params,
+      options,
+    ) as unknown as ListResponse<PromotionRule>
+  }
+
   async order_amount_promotion_rule(
     freeGiftPromotionId: string | FreeGiftPromotion,
     params?: QueryParamsRetrieve<OrderAmountPromotionRule>,

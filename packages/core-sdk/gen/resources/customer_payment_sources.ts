@@ -1,4 +1,4 @@
-import type { QueryParamsList, QueryParamsRetrieve } from '@runtime/query'
+import type { QueryParamsList, QueryParamsRetrieve, QueryParamsRetrieveByType } from '@runtime/query'
 import type {
   ListResponse,
   Resource,
@@ -69,18 +69,7 @@ interface CustomerPaymentSource extends Resource {
 
   customer?: Customer | null
   payment_method?: PaymentMethod | null
-  payment_source?:
-    | AdyenPayment
-    | AxervePayment
-    | BraintreePayment
-    | CheckoutComPayment
-    | ExternalPayment
-    | KlarnaPayment
-    | PaypalPayment
-    | SatispayPayment
-    | StripePayment
-    | WireTransfer
-    | null
+  payment_source?: CustomerPaymentSourcePaymentSource | null
   event_stores?: EventStore[] | null
 }
 
@@ -139,6 +128,19 @@ interface CustomerPaymentSourceUpdate extends ResourceUpdate {
     | WireTransferRel
     | null
 }
+
+/** A resource that `CustomerPaymentSource.payment_source` can hold. */
+type CustomerPaymentSourcePaymentSource =
+  | AdyenPayment
+  | AxervePayment
+  | BraintreePayment
+  | CheckoutComPayment
+  | ExternalPayment
+  | KlarnaPayment
+  | PaypalPayment
+  | SatispayPayment
+  | StripePayment
+  | WireTransfer
 
 /** @deprecated Deprecated in API version 2026-05. */
 class CustomerPaymentSources extends ApiResource<CustomerPaymentSource> {
@@ -202,6 +204,21 @@ class CustomerPaymentSources extends ApiResource<CustomerPaymentSource> {
     ) as unknown as PaymentMethod
   }
 
+  async payment_source(
+    customerPaymentSourceId: string | CustomerPaymentSource,
+    params?: QueryParamsRetrieveByType<CustomerPaymentSourcePaymentSource>,
+    options?: ResourcesConfig,
+  ): Promise<CustomerPaymentSourcePaymentSource> {
+    const _customerPaymentSourceId =
+      (customerPaymentSourceId as CustomerPaymentSource).id || (customerPaymentSourceId as string)
+    return this.resources.fetch<CustomerPaymentSourcePaymentSource>(
+      { type: 'adyen_payments' },
+      `customer_payment_sources/${_customerPaymentSourceId}/payment_source`,
+      params,
+      options,
+    ) as unknown as CustomerPaymentSourcePaymentSource
+  }
+
   async event_stores(
     customerPaymentSourceId: string | CustomerPaymentSource,
     params?: QueryParamsList<EventStore>,
@@ -240,6 +257,7 @@ export default instance
 export type {
   CustomerPaymentSource,
   CustomerPaymentSourceCreate,
+  CustomerPaymentSourcePaymentSource,
   CustomerPaymentSources,
   CustomerPaymentSourceType,
   CustomerPaymentSourceUpdate,

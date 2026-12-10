@@ -321,6 +321,21 @@ class PercentageDiscountPromotions extends ApiResource<PercentageDiscountPromoti
     ) as unknown as Market
   }
 
+  async promotion_rules(
+    percentageDiscountPromotionId: string | PercentageDiscountPromotion,
+    params?: QueryParamsList<PromotionRule>,
+    options?: ResourcesConfig,
+  ): Promise<ListResponse<PromotionRule>> {
+    const _percentageDiscountPromotionId =
+      (percentageDiscountPromotionId as PercentageDiscountPromotion).id || (percentageDiscountPromotionId as string)
+    return this.resources.fetch<PromotionRule>(
+      { type: 'promotion_rules' },
+      `percentage_discount_promotions/${_percentageDiscountPromotionId}/promotion_rules`,
+      params,
+      options,
+    ) as unknown as ListResponse<PromotionRule>
+  }
+
   async order_amount_promotion_rule(
     percentageDiscountPromotionId: string | PercentageDiscountPromotion,
     params?: QueryParamsRetrieve<OrderAmountPromotionRule>,

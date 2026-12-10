@@ -352,6 +352,20 @@ class BuyXPayYPromotions extends ApiResource<BuyXPayYPromotion> {
     ) as unknown as Market
   }
 
+  async promotion_rules(
+    buyXPayYPromotionId: string | BuyXPayYPromotion,
+    params?: QueryParamsList<PromotionRule>,
+    options?: ResourcesConfig,
+  ): Promise<ListResponse<PromotionRule>> {
+    const _buyXPayYPromotionId = (buyXPayYPromotionId as BuyXPayYPromotion).id || (buyXPayYPromotionId as string)
+    return this.resources.fetch<PromotionRule>(
+      { type: 'promotion_rules' },
+      `buy_x_pay_y_promotions/${_buyXPayYPromotionId}/promotion_rules`,
+      params,
+      options,
+    ) as unknown as ListResponse<PromotionRule>
+  }
+
   async order_amount_promotion_rule(
     buyXPayYPromotionId: string | BuyXPayYPromotion,
     params?: QueryParamsRetrieve<OrderAmountPromotionRule>,

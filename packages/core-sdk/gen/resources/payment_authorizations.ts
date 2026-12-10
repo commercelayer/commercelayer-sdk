@@ -271,6 +271,21 @@ class PaymentAuthorizations extends ApiResource<PaymentAuthorization> {
     ) as unknown as Order
   }
 
+  async payment_setting(
+    paymentAuthorizationId: string | PaymentAuthorization,
+    params?: QueryParamsRetrieve<PaymentSetting>,
+    options?: ResourcesConfig,
+  ): Promise<PaymentSetting> {
+    const _paymentAuthorizationId =
+      (paymentAuthorizationId as PaymentAuthorization).id || (paymentAuthorizationId as string)
+    return this.resources.fetch<PaymentSetting>(
+      { type: 'payment_settings' },
+      `payment_authorizations/${_paymentAuthorizationId}/payment_setting`,
+      params,
+      options,
+    ) as unknown as PaymentSetting
+  }
+
   async attachments(
     paymentAuthorizationId: string | PaymentAuthorization,
     params?: QueryParamsList<Attachment>,

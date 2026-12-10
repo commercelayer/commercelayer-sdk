@@ -223,6 +223,20 @@ class PaymentVoids extends ApiResource<PaymentVoid> {
     ) as unknown as Order
   }
 
+  async payment_setting(
+    paymentVoidId: string | PaymentVoid,
+    params?: QueryParamsRetrieve<PaymentSetting>,
+    options?: ResourcesConfig,
+  ): Promise<PaymentSetting> {
+    const _paymentVoidId = (paymentVoidId as PaymentVoid).id || (paymentVoidId as string)
+    return this.resources.fetch<PaymentSetting>(
+      { type: 'payment_settings' },
+      `payment_voids/${_paymentVoidId}/payment_setting`,
+      params,
+      options,
+    ) as unknown as PaymentSetting
+  }
+
   async attachments(
     paymentVoidId: string | PaymentVoid,
     params?: QueryParamsList<Attachment>,

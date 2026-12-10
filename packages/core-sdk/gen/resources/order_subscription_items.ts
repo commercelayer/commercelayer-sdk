@@ -1,4 +1,4 @@
-import type { QueryParamsList, QueryParamsRetrieve } from '@runtime/query'
+import type { QueryParamsList, QueryParamsRetrieve, QueryParamsRetrieveByType } from '@runtime/query'
 import type {
   ListResponse,
   Resource,
@@ -83,7 +83,7 @@ interface OrderSubscriptionItem extends Resource {
   formatted_total_amount?: string | null
 
   order_subscription?: OrderSubscription | null
-  item?: Sku | Bundle | Adjustment | null
+  item?: OrderSubscriptionItemItem | null
   sku?: Sku | null
   bundle?: Bundle | null
   adjustment?: Adjustment | null
@@ -143,6 +143,9 @@ interface OrderSubscriptionItemUpdate extends ResourceUpdate {
   unit_amount_cents?: number | null
 }
 
+/** A resource that `OrderSubscriptionItem.item` can hold. */
+type OrderSubscriptionItemItem = Sku | Bundle | Adjustment
+
 class OrderSubscriptionItems extends ApiResource<OrderSubscriptionItem> {
   static readonly TYPE: OrderSubscriptionItemType = 'order_subscription_items' as const
 
@@ -187,6 +190,66 @@ class OrderSubscriptionItems extends ApiResource<OrderSubscriptionItem> {
       params,
       options,
     ) as unknown as OrderSubscription
+  }
+
+  async item(
+    orderSubscriptionItemId: string | OrderSubscriptionItem,
+    params?: QueryParamsRetrieveByType<OrderSubscriptionItemItem>,
+    options?: ResourcesConfig,
+  ): Promise<OrderSubscriptionItemItem> {
+    const _orderSubscriptionItemId =
+      (orderSubscriptionItemId as OrderSubscriptionItem).id || (orderSubscriptionItemId as string)
+    return this.resources.fetch<OrderSubscriptionItemItem>(
+      { type: 'skus' },
+      `order_subscription_items/${_orderSubscriptionItemId}/item`,
+      params,
+      options,
+    ) as unknown as OrderSubscriptionItemItem
+  }
+
+  async sku(
+    orderSubscriptionItemId: string | OrderSubscriptionItem,
+    params?: QueryParamsRetrieve<Sku>,
+    options?: ResourcesConfig,
+  ): Promise<Sku> {
+    const _orderSubscriptionItemId =
+      (orderSubscriptionItemId as OrderSubscriptionItem).id || (orderSubscriptionItemId as string)
+    return this.resources.fetch<Sku>(
+      { type: 'skus' },
+      `order_subscription_items/${_orderSubscriptionItemId}/sku`,
+      params,
+      options,
+    ) as unknown as Sku
+  }
+
+  async bundle(
+    orderSubscriptionItemId: string | OrderSubscriptionItem,
+    params?: QueryParamsRetrieve<Bundle>,
+    options?: ResourcesConfig,
+  ): Promise<Bundle> {
+    const _orderSubscriptionItemId =
+      (orderSubscriptionItemId as OrderSubscriptionItem).id || (orderSubscriptionItemId as string)
+    return this.resources.fetch<Bundle>(
+      { type: 'bundles' },
+      `order_subscription_items/${_orderSubscriptionItemId}/bundle`,
+      params,
+      options,
+    ) as unknown as Bundle
+  }
+
+  async adjustment(
+    orderSubscriptionItemId: string | OrderSubscriptionItem,
+    params?: QueryParamsRetrieve<Adjustment>,
+    options?: ResourcesConfig,
+  ): Promise<Adjustment> {
+    const _orderSubscriptionItemId =
+      (orderSubscriptionItemId as OrderSubscriptionItem).id || (orderSubscriptionItemId as string)
+    return this.resources.fetch<Adjustment>(
+      { type: 'adjustments' },
+      `order_subscription_items/${_orderSubscriptionItemId}/adjustment`,
+      params,
+      options,
+    ) as unknown as Adjustment
   }
 
   async source_line_item(
@@ -242,6 +305,7 @@ export default instance
 export type {
   OrderSubscriptionItem,
   OrderSubscriptionItemCreate,
+  OrderSubscriptionItemItem,
   OrderSubscriptionItems,
   OrderSubscriptionItemType,
   OrderSubscriptionItemUpdate,

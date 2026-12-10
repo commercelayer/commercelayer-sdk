@@ -38,6 +38,7 @@ export type {
   QueryParams,
   QueryParamsList,
   QueryParamsRetrieve,
+  QueryParamsRetrieveByType,
   QuerySort,
 } from '@runtime/query'
 // Resource types

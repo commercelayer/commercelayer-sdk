@@ -1,4 +1,4 @@
-import type { QueryParamsList } from '@runtime/query'
+import type { QueryParamsList, QueryParamsRetrieve } from '@runtime/query'
 import type {
   ListResponse,
   Resource,
@@ -8,18 +8,11 @@ import type {
   /* ResourceFilter */ ResourcesConfig,
 } from '@runtime/resource'
 import { ApiResource } from '@runtime/resource'
-import type { BuyXPayYPromotion } from './buy_x_pay_y_promotions'
 import type { CouponCodesPromotionRule } from './coupon_codes_promotion_rules'
 import type { CustomPromotionRule } from './custom_promotion_rules'
 import type { EventStore } from './event_stores'
-import type { ExternalPromotion } from './external_promotions'
-import type { FixedAmountPromotion } from './fixed_amount_promotions'
-import type { FixedPricePromotion } from './fixed_price_promotions'
-import type { FlexPromotion } from './flex_promotions'
-import type { FreeGiftPromotion } from './free_gift_promotions'
-import type { FreeShippingPromotion } from './free_shipping_promotions'
 import type { OrderAmountPromotionRule } from './order_amount_promotion_rules'
-import type { PercentageDiscountPromotion } from './percentage_discount_promotions'
+import type { Promotion } from './promotions'
 import type { SkuListPromotionRule } from './sku_list_promotion_rules'
 
 type PromotionRuleType =
@@ -43,21 +36,26 @@ type PromotionRule = CouponCodesPromotionRule | CustomPromotionRule | OrderAmoun
 interface PromotionRuleBase extends Resource {
   readonly type: PromotionRuleType
 
-  promotion?:
-    | PercentageDiscountPromotion
-    | FreeShippingPromotion
-    | BuyXPayYPromotion
-    | FreeGiftPromotion
-    | FixedPricePromotion
-    | ExternalPromotion
-    | FixedAmountPromotion
-    | FlexPromotion
-    | null
+  promotion?: Promotion | null
   event_stores?: EventStore[] | null
 }
 
 class PromotionRules extends ApiResource<PromotionRule> {
   static readonly TYPE: PromotionRuleType = 'promotion_rules' as const
+
+  async promotion(
+    promotionRuleId: string | PromotionRule,
+    params?: QueryParamsRetrieve<Promotion>,
+    options?: ResourcesConfig,
+  ): Promise<Promotion> {
+    const _promotionRuleId = (promotionRuleId as PromotionRule).id || (promotionRuleId as string)
+    return this.resources.fetch<Promotion>(
+      { type: 'promotions' },
+      `promotion_rules/${_promotionRuleId}/promotion`,
+      params,
+      options,
+    ) as unknown as Promotion
+  }
 
   async event_stores(
     promotionRuleId: string | PromotionRule,

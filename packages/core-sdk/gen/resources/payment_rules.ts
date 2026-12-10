@@ -1,4 +1,4 @@
-import type { QueryParamsList, QueryParamsRetrieve } from '@runtime/query'
+import type { QueryParamsList, QueryParamsRetrieve, QueryParamsRetrieveByType } from '@runtime/query'
 import type {
   ListResponse,
   Resource,
@@ -51,7 +51,7 @@ interface PaymentRule extends Resource {
    */
   disabled_at?: string | null
 
-  ruleable?: Market | null
+  ruleable?: PaymentRuleRuleable | null
   event_stores?: EventStore[] | null
 }
 
@@ -108,6 +108,9 @@ interface PaymentRuleUpdate extends ResourceUpdate {
   _enable?: boolean | null
 }
 
+/** A resource that `PaymentRule.ruleable` can hold. */
+type PaymentRuleRuleable = Market
+
 /** @since 2026-05 */
 class PaymentRules extends ApiResource<PaymentRule> {
   static readonly TYPE: PaymentRuleType = 'payment_rules' as const
@@ -138,6 +141,20 @@ class PaymentRules extends ApiResource<PaymentRule> {
 
   async delete(id: string | ResourceId, options?: ResourcesConfig): Promise<void> {
     await this.resources.delete(typeof id === 'string' ? { id, type: PaymentRules.TYPE } : id, options)
+  }
+
+  async ruleable(
+    paymentRuleId: string | PaymentRule,
+    params?: QueryParamsRetrieveByType<PaymentRuleRuleable>,
+    options?: ResourcesConfig,
+  ): Promise<PaymentRuleRuleable> {
+    const _paymentRuleId = (paymentRuleId as PaymentRule).id || (paymentRuleId as string)
+    return this.resources.fetch<PaymentRuleRuleable>(
+      { type: 'markets' },
+      `payment_rules/${_paymentRuleId}/ruleable`,
+      params,
+      options,
+    ) as unknown as PaymentRuleRuleable
   }
 
   async event_stores(
@@ -198,4 +215,4 @@ class PaymentRules extends ApiResource<PaymentRule> {
 const instance = new PaymentRules()
 export default instance
 
-export type { PaymentRule, PaymentRuleCreate, PaymentRules, PaymentRuleType, PaymentRuleUpdate }
+export type { PaymentRule, PaymentRuleCreate, PaymentRuleRuleable, PaymentRules, PaymentRuleType, PaymentRuleUpdate }

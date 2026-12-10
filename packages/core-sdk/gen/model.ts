@@ -8,8 +8,19 @@ export type { Adjustment, AdjustmentCreate, AdjustmentSort, AdjustmentUpdate } f
 export type { AdyenGateway, AdyenGatewayCreate, AdyenGatewaySort, AdyenGatewayUpdate } from './resources/adyen_gateways'
 export type { AdyenPayment, AdyenPaymentCreate, AdyenPaymentSort, AdyenPaymentUpdate } from './resources/adyen_payments'
 export type { Application, ApplicationSort } from './resources/applications'
-export type { Attachment, AttachmentCreate, AttachmentSort, AttachmentUpdate } from './resources/attachments'
-export type { Authorization, AuthorizationSort, AuthorizationUpdate } from './resources/authorizations'
+export type {
+  Attachment,
+  AttachmentAttachable,
+  AttachmentCreate,
+  AttachmentSort,
+  AttachmentUpdate,
+} from './resources/attachments'
+export type {
+  Authorization,
+  AuthorizationPaymentSource,
+  AuthorizationSort,
+  AuthorizationUpdate,
+} from './resources/authorizations'
 export type {
   AvalaraAccount,
   AvalaraAccountCreate,
@@ -54,7 +65,7 @@ export type {
   BuyXPayYPromotionSort,
   BuyXPayYPromotionUpdate,
 } from './resources/buy_x_pay_y_promotions'
-export type { Capture, CaptureSort, CaptureUpdate } from './resources/captures'
+export type { Capture, CapturePaymentSource, CaptureSort, CaptureUpdate } from './resources/captures'
 export type {
   CarrierAccount,
   CarrierAccountCreate,
@@ -114,6 +125,7 @@ export type {
 export type {
   CustomerPaymentSource,
   CustomerPaymentSourceCreate,
+  CustomerPaymentSourcePaymentSource,
   CustomerPaymentSourceSort,
   CustomerPaymentSourceUpdate,
 } from './resources/customer_payment_sources'
@@ -253,8 +265,8 @@ export type {
   LineItemOptionSort,
   LineItemOptionUpdate,
 } from './resources/line_item_options'
-export type { LineItem, LineItemCreate, LineItemSort, LineItemUpdate } from './resources/line_items'
-export type { Link, LinkCreate, LinkSort, LinkUpdate } from './resources/links'
+export type { LineItem, LineItemCreate, LineItemItem, LineItemSort, LineItemUpdate } from './resources/line_items'
+export type { Link, LinkCreate, LinkItem, LinkSort, LinkUpdate } from './resources/links'
 export type {
   ManualGateway,
   ManualGatewayCreate,
@@ -269,7 +281,13 @@ export type {
 } from './resources/manual_tax_calculators'
 export type { Market, MarketCreate, MarketSort, MarketUpdate } from './resources/markets'
 export type { Merchant, MerchantCreate, MerchantSort, MerchantUpdate } from './resources/merchants'
-export type { Notification, NotificationCreate, NotificationSort, NotificationUpdate } from './resources/notifications'
+export type {
+  Notification,
+  NotificationCreate,
+  NotificationNotifiable,
+  NotificationSort,
+  NotificationUpdate,
+} from './resources/notifications'
 export type {
   OrderAmountPromotionRule,
   OrderAmountPromotionRuleCreate,
@@ -281,6 +299,7 @@ export type { OrderFactory, OrderFactorySort } from './resources/order_factories
 export type {
   OrderSubscriptionItem,
   OrderSubscriptionItemCreate,
+  OrderSubscriptionItemItem,
   OrderSubscriptionItemSort,
   OrderSubscriptionItemUpdate,
 } from './resources/order_subscription_items'
@@ -291,7 +310,7 @@ export type {
   OrderSubscriptionUpdate,
 } from './resources/order_subscriptions'
 export type { OrderValidationRule, OrderValidationRuleSort } from './resources/order_validation_rules'
-export type { Order, OrderCreate, OrderSort, OrderUpdate } from './resources/orders'
+export type { Order, OrderCreate, OrderPaymentSource, OrderSort, OrderUpdate } from './resources/orders'
 export type { Organization, OrganizationSort } from './resources/organizations'
 export type { Package, PackageCreate, PackageSort, PackageUpdate } from './resources/packages'
 export type {
@@ -333,7 +352,13 @@ export type {
   PaymentRefundSort,
   PaymentRefundUpdate,
 } from './resources/payment_refunds'
-export type { PaymentRule, PaymentRuleCreate, PaymentRuleSort, PaymentRuleUpdate } from './resources/payment_rules'
+export type {
+  PaymentRule,
+  PaymentRuleCreate,
+  PaymentRuleRuleable,
+  PaymentRuleSort,
+  PaymentRuleUpdate,
+} from './resources/payment_rules'
 export type {
   PaymentSession,
   PaymentSessionCreate,
@@ -445,9 +470,9 @@ export type {
   RecurringOrderCopySort,
   RecurringOrderCopyUpdate,
 } from './resources/recurring_order_copies'
-export type { Refund, RefundSort, RefundUpdate } from './resources/refunds'
+export type { Refund, RefundPaymentSource, RefundSort, RefundUpdate } from './resources/refunds'
 export type { ReservedStock, ReservedStockSort } from './resources/reserved_stocks'
-export type { ResourceError, ResourceErrorSort } from './resources/resource_errors'
+export type { ResourceError, ResourceErrorResource, ResourceErrorSort } from './resources/resource_errors'
 export type {
   ReturnLineItem,
   ReturnLineItemCreate,
@@ -565,14 +590,14 @@ export type {
   TaxjarAccountSort,
   TaxjarAccountUpdate,
 } from './resources/taxjar_accounts'
-export type { Transaction, TransactionSort } from './resources/transactions'
+export type { Transaction, TransactionPaymentSource, TransactionSort } from './resources/transactions'
 export type {
   VertexAccount,
   VertexAccountCreate,
   VertexAccountSort,
   VertexAccountUpdate,
 } from './resources/vertex_accounts'
-export type { Void, VoidSort, VoidUpdate } from './resources/voids'
+export type { Void, VoidPaymentSource, VoidSort, VoidUpdate } from './resources/voids'
 export type { Webhook, WebhookCreate, WebhookSort, WebhookUpdate } from './resources/webhooks'
 export type { WireTransfer, WireTransferCreate, WireTransferSort, WireTransferUpdate } from './resources/wire_transfers'
 // ##__MODEL_TYPES_STOP__##

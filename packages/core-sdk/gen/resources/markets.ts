@@ -11,14 +11,11 @@ import type {
 } from '@runtime/resource'
 import { ApiResource } from '@runtime/resource'
 import type { Attachment } from './attachments'
-import type { AvalaraAccount, AvalaraAccountType } from './avalara_accounts'
 import type { CustomerGroup, CustomerGroupType } from './customer_groups'
 import type { DiscountEngine, DiscountEngineType } from './discount_engines'
 import type { EventStore } from './event_stores'
-import type { ExternalTaxCalculator, ExternalTaxCalculatorType } from './external_tax_calculators'
 import type { Geocoder, GeocoderType } from './geocoders'
 import type { InventoryModel, InventoryModelType } from './inventory_models'
-import type { ManualTaxCalculator, ManualTaxCalculatorType } from './manual_tax_calculators'
 import type { Merchant, MerchantType } from './merchants'
 import type { OrderValidationRule } from './order_validation_rules'
 import type { PaymentMethod, PaymentMethodType } from './payment_methods'
@@ -27,10 +24,8 @@ import type { PriceListScheduler } from './price_list_schedulers'
 import type { PriceList, PriceListType } from './price_lists'
 import type { ShippingMethod, ShippingMethodType } from './shipping_methods'
 import type { Store } from './stores'
-import type { StripeTaxAccount, StripeTaxAccountType } from './stripe_tax_accounts'
 import type { SubscriptionModel, SubscriptionModelType } from './subscription_models'
-import type { TaxjarAccount, TaxjarAccountType } from './taxjar_accounts'
-import type { VertexAccount, VertexAccountType } from './vertex_accounts'
+import type { TaxCalculator, TaxCalculatorType } from './tax_calculators'
 
 type MarketType = 'markets'
 type MarketRel = ResourceRel & { type: MarketType }
@@ -39,12 +34,7 @@ type PriceListRel = ResourceRel & { type: PriceListType }
 type InventoryModelRel = ResourceRel & { type: InventoryModelType }
 type SubscriptionModelRel = ResourceRel & { type: SubscriptionModelType }
 type DiscountEngineRel = ResourceRel & { type: DiscountEngineType }
-type AvalaraAccountRel = ResourceRel & { type: AvalaraAccountType }
-type StripeTaxAccountRel = ResourceRel & { type: StripeTaxAccountType }
-type VertexAccountRel = ResourceRel & { type: VertexAccountType }
-type TaxjarAccountRel = ResourceRel & { type: TaxjarAccountType }
-type ManualTaxCalculatorRel = ResourceRel & { type: ManualTaxCalculatorType }
-type ExternalTaxCalculatorRel = ResourceRel & { type: ExternalTaxCalculatorType }
+type TaxCalculatorRel = ResourceRel & { type: TaxCalculatorType }
 type CustomerGroupRel = ResourceRel & { type: CustomerGroupType }
 type GeocoderRel = ResourceRel & { type: GeocoderType }
 type ShippingMethodRel = ResourceRel & { type: ShippingMethodType }
@@ -137,14 +127,7 @@ interface Market extends Resource {
    */
   subscription_model?: SubscriptionModel | null
   discount_engine?: DiscountEngine | null
-  tax_calculator?:
-    | AvalaraAccount
-    | StripeTaxAccount
-    | VertexAccount
-    | TaxjarAccount
-    | ManualTaxCalculator
-    | ExternalTaxCalculator
-    | null
+  tax_calculator?: TaxCalculator | null
   customer_group?: CustomerGroup | null
   geocoder?: Geocoder | null
   default_shipping_method?: ShippingMethod | null
@@ -232,14 +215,7 @@ interface MarketCreate extends ResourceCreate {
    */
   subscription_model?: SubscriptionModelRel | null
   discount_engine?: DiscountEngineRel | null
-  tax_calculator?:
-    | AvalaraAccountRel
-    | StripeTaxAccountRel
-    | VertexAccountRel
-    | TaxjarAccountRel
-    | ManualTaxCalculatorRel
-    | ExternalTaxCalculatorRel
-    | null
+  tax_calculator?: TaxCalculatorRel | null
   customer_group?: CustomerGroupRel | null
   geocoder?: GeocoderRel | null
   default_shipping_method?: ShippingMethodRel | null
@@ -321,14 +297,7 @@ interface MarketUpdate extends ResourceUpdate {
    */
   subscription_model?: SubscriptionModelRel | null
   discount_engine?: DiscountEngineRel | null
-  tax_calculator?:
-    | AvalaraAccountRel
-    | StripeTaxAccountRel
-    | VertexAccountRel
-    | TaxjarAccountRel
-    | ManualTaxCalculatorRel
-    | ExternalTaxCalculatorRel
-    | null
+  tax_calculator?: TaxCalculatorRel | null
   customer_group?: CustomerGroupRel | null
   geocoder?: GeocoderRel | null
   default_shipping_method?: ShippingMethodRel | null
@@ -448,6 +417,20 @@ class Markets extends ApiResource<Market> {
     ) as unknown as DiscountEngine
   }
 
+  async tax_calculator(
+    marketId: string | Market,
+    params?: QueryParamsRetrieve<TaxCalculator>,
+    options?: ResourcesConfig,
+  ): Promise<TaxCalculator> {
+    const _marketId = (marketId as Market).id || (marketId as string)
+    return this.resources.fetch<TaxCalculator>(
+      { type: 'tax_calculators' },
+      `markets/${_marketId}/tax_calculator`,
+      params,
+      options,
+    ) as unknown as TaxCalculator
+  }
+
   async customer_group(
     marketId: string | Market,
     params?: QueryParamsRetrieve<CustomerGroup>,
@@ -533,6 +516,23 @@ class Markets extends ApiResource<Market> {
       params,
       options,
     ) as unknown as ListResponse<PriceListScheduler>
+  }
+
+  /**
+   * @deprecated Deprecated in API version 2026-05.
+   */
+  async order_validation_rules(
+    marketId: string | Market,
+    params?: QueryParamsList<OrderValidationRule>,
+    options?: ResourcesConfig,
+  ): Promise<ListResponse<OrderValidationRule>> {
+    const _marketId = (marketId as Market).id || (marketId as string)
+    return this.resources.fetch<OrderValidationRule>(
+      { type: 'order_validation_rules' },
+      `markets/${_marketId}/order_validation_rules`,
+      params,
+      options,
+    ) as unknown as ListResponse<OrderValidationRule>
   }
 
   /**

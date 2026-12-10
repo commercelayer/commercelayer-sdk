@@ -304,6 +304,21 @@ class FreeShippingPromotions extends ApiResource<FreeShippingPromotion> {
     ) as unknown as Market
   }
 
+  async promotion_rules(
+    freeShippingPromotionId: string | FreeShippingPromotion,
+    params?: QueryParamsList<PromotionRule>,
+    options?: ResourcesConfig,
+  ): Promise<ListResponse<PromotionRule>> {
+    const _freeShippingPromotionId =
+      (freeShippingPromotionId as FreeShippingPromotion).id || (freeShippingPromotionId as string)
+    return this.resources.fetch<PromotionRule>(
+      { type: 'promotion_rules' },
+      `free_shipping_promotions/${_freeShippingPromotionId}/promotion_rules`,
+      params,
+      options,
+    ) as unknown as ListResponse<PromotionRule>
+  }
+
   async order_amount_promotion_rule(
     freeShippingPromotionId: string | FreeShippingPromotion,
     params?: QueryParamsRetrieve<OrderAmountPromotionRule>,

@@ -1,4 +1,4 @@
-import type { QueryParamsList, QueryParamsRetrieve } from '@runtime/query'
+import type { QueryParamsList, QueryParamsRetrieve, QueryParamsRetrieveByType } from '@runtime/query'
 import type {
   ListResponse,
   Resource,
@@ -48,7 +48,7 @@ interface Notification extends Resource {
    */
   body?: Record<string, any> | null
 
-  notifiable?: LineItem | Order | ShippingMethod | null
+  notifiable?: NotificationNotifiable | null
   event_stores?: EventStore[] | null
 }
 
@@ -90,6 +90,9 @@ interface NotificationUpdate extends ResourceUpdate {
   notifiable?: LineItemRel | OrderRel | ShippingMethodRel | null
 }
 
+/** A resource that `Notification.notifiable` can hold. */
+type NotificationNotifiable = LineItem | Order | ShippingMethod
+
 class Notifications extends ApiResource<Notification> {
   static readonly TYPE: NotificationType = 'notifications' as const
 
@@ -119,6 +122,20 @@ class Notifications extends ApiResource<Notification> {
 
   async delete(id: string | ResourceId, options?: ResourcesConfig): Promise<void> {
     await this.resources.delete(typeof id === 'string' ? { id, type: Notifications.TYPE } : id, options)
+  }
+
+  async notifiable(
+    notificationId: string | Notification,
+    params?: QueryParamsRetrieveByType<NotificationNotifiable>,
+    options?: ResourcesConfig,
+  ): Promise<NotificationNotifiable> {
+    const _notificationId = (notificationId as Notification).id || (notificationId as string)
+    return this.resources.fetch<NotificationNotifiable>(
+      { type: 'line_items' },
+      `notifications/${_notificationId}/notifiable`,
+      params,
+      options,
+    ) as unknown as NotificationNotifiable
   }
 
   async event_stores(
@@ -155,4 +172,11 @@ class Notifications extends ApiResource<Notification> {
 const instance = new Notifications()
 export default instance
 
-export type { Notification, NotificationCreate, Notifications, NotificationType, NotificationUpdate }
+export type {
+  Notification,
+  NotificationCreate,
+  NotificationNotifiable,
+  Notifications,
+  NotificationType,
+  NotificationUpdate,
+}

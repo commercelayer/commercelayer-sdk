@@ -304,6 +304,20 @@ class PaymentSessions extends ApiResource<PaymentSession> {
     ) as unknown as Order
   }
 
+  async payment_setting(
+    paymentSessionId: string | PaymentSession,
+    params?: QueryParamsRetrieve<PaymentSetting>,
+    options?: ResourcesConfig,
+  ): Promise<PaymentSetting> {
+    const _paymentSessionId = (paymentSessionId as PaymentSession).id || (paymentSessionId as string)
+    return this.resources.fetch<PaymentSetting>(
+      { type: 'payment_settings' },
+      `payment_sessions/${_paymentSessionId}/payment_setting`,
+      params,
+      options,
+    ) as unknown as PaymentSetting
+  }
+
   async payment_wallet(
     paymentSessionId: string | PaymentSession,
     params?: QueryParamsRetrieve<PaymentWallet>,
