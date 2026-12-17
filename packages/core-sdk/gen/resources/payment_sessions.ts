@@ -158,7 +158,7 @@ interface PaymentSession extends Resource {
    */
   payment_instrument?: Record<string, any> | null
   /**
-   * Time at which this payment session will expire. Set automatically from the payment setting's own expiration window when not provided, and left blank only by the settings that have no gateway behind them.
+   * Time after which this payment session can no longer be authorized; captures, voids and refunds of an existing authorization are still allowed. Set automatically from the payment setting's own expiration window when not provided, and left blank only by the settings that have no gateway behind them.
    * @example ```"2018-01-01T12:00:00.000Z"```
    */
   expires_at?: string | null
@@ -223,7 +223,7 @@ interface PaymentSessionCreate extends ResourceCreate {
    */
   _internal_version?: string | null
   /**
-   * Time at which this payment session will expire. Set automatically from the payment setting's own expiration window when not provided, and left blank only by the settings that have no gateway behind them.
+   * Time after which this payment session can no longer be authorized; captures, voids and refunds of an existing authorization are still allowed. Set automatically from the payment setting's own expiration window when not provided, and left blank only by the settings that have no gateway behind them.
    * @example ```"2018-01-01T12:00:00.000Z"```
    */
   expires_at?: string | null
@@ -250,7 +250,7 @@ interface PaymentSessionUpdate extends ResourceUpdate {
    */
   _refresh?: boolean | null
   /**
-   * Time at which this payment session will expire. Set automatically from the payment setting's own expiration window when not provided, and left blank only by the settings that have no gateway behind them.
+   * Time after which this payment session can no longer be authorized; captures, voids and refunds of an existing authorization are still allowed. Set automatically from the payment setting's own expiration window when not provided, and left blank only by the settings that have no gateway behind them.
    * @example ```"2018-01-01T12:00:00.000Z"```
    */
   expires_at?: string | null
