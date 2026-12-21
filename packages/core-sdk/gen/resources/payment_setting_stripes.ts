@@ -40,7 +40,7 @@ interface PaymentSettingStripe extends Resource {
    */
   gateway_version?: string | null
   /**
-   * The minutes within which a repeated payment operation is deduplicated by the gateway idempotency key. Later attempts get a fresh key.
+   * The minutes within which a repeated payment operation is deduplicated by the gateway idempotency key. Later attempts get a fresh key. A capture or refund identical to one still in progress is refused.
    * @example ```60```
    */
   idempotency_window_mins?: number | null
@@ -77,6 +77,11 @@ interface PaymentSettingStripe extends Resource {
    * @example ```"2018-01-01T12:00:00.000Z"```
    */
   disabled_at?: string | null
+  /**
+   * Indicates whether the organization owner and admins are emailed when the gateway notifications are repeatedly rejected for an invalid signature.
+   * @example ```true```
+   */
+  webhook_alerts?: boolean | null
   /**
    * The gateway public API key.
    * @example ```"pk_live_xxxx-yyyy-zzzz"```
@@ -119,7 +124,7 @@ interface PaymentSettingStripeCreate extends ResourceCreate {
    */
   gateway_version?: string | null
   /**
-   * The minutes within which a repeated payment operation is deduplicated by the gateway idempotency key. Later attempts get a fresh key.
+   * The minutes within which a repeated payment operation is deduplicated by the gateway idempotency key. Later attempts get a fresh key. A capture or refund identical to one still in progress is refused.
    * @example ```60```
    */
   idempotency_window_mins?: number | null
@@ -146,6 +151,11 @@ interface PaymentSettingStripeCreate extends ResourceCreate {
    * @example ```true```
    */
   _enable?: boolean | null
+  /**
+   * Indicates whether the organization owner and admins are emailed when the gateway notifications are repeatedly rejected for an invalid signature.
+   * @example ```true```
+   */
+  webhook_alerts?: boolean | null
   /**
    * Send this attribute if you want to validate the payment gateway credentials using the gateway’s own APIs.
    * @example ```true```
@@ -175,7 +185,7 @@ interface PaymentSettingStripeUpdate extends ResourceUpdate {
    */
   gateway_version?: string | null
   /**
-   * The minutes within which a repeated payment operation is deduplicated by the gateway idempotency key. Later attempts get a fresh key.
+   * The minutes within which a repeated payment operation is deduplicated by the gateway idempotency key. Later attempts get a fresh key. A capture or refund identical to one still in progress is refused.
    * @example ```60```
    */
   idempotency_window_mins?: number | null
@@ -202,6 +212,11 @@ interface PaymentSettingStripeUpdate extends ResourceUpdate {
    * @example ```true```
    */
   _enable?: boolean | null
+  /**
+   * Indicates whether the organization owner and admins are emailed when the gateway notifications are repeatedly rejected for an invalid signature.
+   * @example ```true```
+   */
+  webhook_alerts?: boolean | null
   /**
    * Send this attribute if you want to validate the payment gateway credentials using the gateway’s own APIs.
    * @example ```true```

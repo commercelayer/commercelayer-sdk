@@ -91,6 +91,11 @@ interface FlexPromotion extends Resource {
    */
   status?: 'disabled' | 'expired' | 'pending' | 'active' | 'inactive' | null
   /**
+   * The total number of coupons created for this promotion.
+   * @example ```2```
+   */
+  coupons_count?: number | null
+  /**
    * The discount rule to be applied.
    * @example ```{}```
    */

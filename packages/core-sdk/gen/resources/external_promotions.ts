@@ -294,7 +294,6 @@ interface ExternalPromotionUpdate extends ResourceUpdate {
   _reset_circuit?: boolean | null
   /**
    * Send this attribute if you want to regenerate the shared secret.
-   * @deprecated Deprecated in API version 2026-05.
    * @example ```true```
    */
   _regenerate_shared_secret?: boolean | null

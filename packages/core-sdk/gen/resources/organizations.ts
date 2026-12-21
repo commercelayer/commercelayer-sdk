@@ -193,7 +193,7 @@ interface Organization extends Resource {
    */
   coupons_max_code_length?: number | null
   /**
-   * Enables matching the gift card code by its exact value, instead of by its first charachters, default is false.
+   * Enables matching the gift card code by its exact value, instead of by its first characters, default is false.
    */
   gift_cards_exact_code_matching?: boolean | null
   /**
@@ -302,7 +302,7 @@ interface Organization extends Resource {
    */
   external_prices_errors?: boolean | null
   /**
-   * Enables the Sku discovery by similarity search.
+   * Enables the SKU discovery by similarity search.
    */
   skus_discovery?: boolean | null
   /**
