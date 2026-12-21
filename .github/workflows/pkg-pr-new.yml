@@ -131,11 +131,24 @@ jobs:
       - name: Build package
         run: pnpm build
 
+      # pkg.pr.new rejects a second publish of the same sha (409, "Commit previews
+      # are immutable"), so each sha is published by one run only. A push to a
+      # branch with an open PR also triggers a pull_request run for the same sha:
+      # leave the publish to that run, which also edits the PR comment.
+      - name: Check for an open PR (push only)
+        id: open_pr
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: echo "found=$(gh pr list --repo '${{ github.repository }}' --head "$GITHUB_REF_NAME" --state open --json number --jq 'length > 0')" >> "$GITHUB_OUTPUT"
+
       # pkg-pr-new keeps one comment per PR, edited on every publish;
       # `--commentWithSha` makes its install URLs point to the commit rather than
-      # to the PR number. A dispatch has no PR event, so the production PR gets
-      # its comment from the pull_request run its own push triggers.
+      # to the PR number. A dispatch has no PR event, so when it pushes the
+      # production PR head it skips the publish: the pull_request run that push
+      # triggers publishes the same sha and comments on the PR.
       - name: Publish preview
+        if: steps.create_pr.outputs.pull-request-head-sha == '' && steps.open_pr.outputs.found != 'true'
         run: npx pkg-pr-new publish --no-template --commentWithSha './packages/*'
 
       # The run summary, for every run: a dispatch for a staging environment has
