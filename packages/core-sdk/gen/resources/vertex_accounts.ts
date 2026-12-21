@@ -50,6 +50,11 @@ interface VertexAccount extends Resource {
    */
   audience?: string | null
   /**
+   * The Vertex company code (top-level taxpayer), sent as the seller company on tax calculations and invoices. Max 40 characters.
+   * @example ```"MYCOMPANY"```
+   */
+  company_code?: string | null
+  /**
    * The Vertex account client ID.
    * @example ```"xxx-yyy-zzz"```
    */
@@ -98,6 +103,11 @@ interface VertexAccountCreate extends ResourceCreate {
    */
   audience?: string | null
   /**
+   * The Vertex company code (top-level taxpayer), sent as the seller company on tax calculations and invoices. Max 40 characters.
+   * @example ```"MYCOMPANY"```
+   */
+  company_code?: string | null
+  /**
    * The Vertex account client ID.
    * @example ```"xxx-yyy-zzz"```
    */
@@ -135,6 +145,11 @@ interface VertexAccountUpdate extends ResourceUpdate {
    * @example ```"verx://xyz"```
    */
   audience?: string | null
+  /**
+   * The Vertex company code (top-level taxpayer), sent as the seller company on tax calculations and invoices. Max 40 characters.
+   * @example ```"MYCOMPANY"```
+   */
+  company_code?: string | null
   /**
    * The Vertex account client ID.
    * @example ```"xxx-yyy-zzz"```
