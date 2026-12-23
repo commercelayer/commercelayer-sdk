@@ -384,20 +384,22 @@ class ResourceAdapter {
    * public resources schema, so they are declared in a target config and
    * emitted from it.
    */
-  async action(
-    cmd: Extract<Method, 'POST' | 'PATCH'>,
+  async action<T = void>(
+    cmd: Extract<Method, 'GET' | 'POST' | 'PATCH'>,
     path: string,
     payload?: any,
     options?: ResourcesConfig,
-  ): Promise<void> {
+  ): Promise<T> {
     debug('action: %o %o, %O', cmd, path, options || {})
 
     const queryParams = {}
     if (options?.params) Object.assign(queryParams, options.params)
 
-    const data = payload && isResourceId(payload) ? normalize(payload) : payload
+    // A typed payload (one with a known `type`, with or without an id) goes out as a JSON:API object.
+    const data = payload && isResourceType(payload) ? normalize(payload) : payload
 
-    await this.#client.request(cmd, path, data, { ...options, params: queryParams })
+    const res = await this.#client.request(cmd, path, data, { ...options, params: queryParams })
+    return (res?.data ? denormalize(res as DocWithData) : undefined) as T
   }
 
   async fetch<R extends Resource>(

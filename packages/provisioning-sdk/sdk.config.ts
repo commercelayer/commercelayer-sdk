@@ -28,12 +28,58 @@ const config: TargetConfig = {
   taggable: false,
   // No deprecated bundle alias: provisioning has no sdk6-era history.
   // Present in the schema but deliberately not exposed.
-  exclude: ['subscriptions', 'billing_profiles', 'plans'],
+  exclude: ['billing_profiles'],
   // Non-CRUD endpoints the schema cannot describe.
   actions: {
     memberships: [{ name: 'resend', method: 'POST', path: 'resend' }],
     organizations: [
       { name: 'transfer_ownership', method: 'PATCH', path: 'transfer_ownership', payload: 'TransferOwnershipDataType' },
+      { name: 'usage', method: 'GET', path: 'usage', returns: 'OrganizationUsage' },
+      {
+        name: 'ask_owner',
+        method: 'POST',
+        path: 'ask_owner',
+        payload: 'OrganizationAskOwnerDataType',
+        returns: 'OwnerRequest',
+      },
+    ],
+    subscriptions: [
+      { name: 'setup_intent', method: 'POST', path: 'setup_intent', returns: 'SetupIntent' },
+      {
+        name: 'payment_method',
+        method: 'POST',
+        path: 'payment_method',
+        payload: 'SubscriptionPaymentMethodDataType',
+        returns: 'SubscriptionPaymentMethod',
+      },
+      { name: 'usage', method: 'GET', path: 'usage', returns: 'SubscriptionUsage' },
+      { name: 'cancel', method: 'POST', path: 'cancel', returns: 'SubscriptionEnding' },
+      { name: 'resume', method: 'POST', path: 'resume', returns: 'SubscriptionEnding' },
+      { name: 'pay', method: 'POST', path: 'pay', returns: 'SubscriptionPayment' },
+      {
+        name: 'upgrade',
+        method: 'POST',
+        path: 'upgrade',
+        payload: 'SubscriptionUpgradeDataType',
+        returns: 'SubscriptionUpgraded',
+      },
+      {
+        name: 'upgrade_preview',
+        method: 'POST',
+        path: 'upgrade/preview',
+        payload: 'SubscriptionUpgradeDataType',
+        returns: 'SubscriptionUpgradePreview',
+      },
+    ],
+    subscription_changes: [
+      {
+        name: 'preview',
+        method: 'POST',
+        path: 'preview',
+        collection: true,
+        payload: 'SubscriptionChangePreviewDataType',
+        returns: 'SubscriptionChangePreview',
+      },
     ],
   },
 }

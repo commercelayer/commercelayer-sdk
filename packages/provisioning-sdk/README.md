@@ -371,6 +371,20 @@ const credentials = await clp.api_credentials.count({ filters: { kind_eq: 'sales
 ℹ️ Check our API reference for more information on how to [delete a membership](https://docs.commercelayer.io/provisioning/v/api-reference-p/memberships/delete).
 </details>
 
+### Actions
+
+Some operations are not create, read, update or delete. Each one is a method of its resource. If the API answers with data, the method returns it, flattened like a resource.
+
+<details>
+<summary>How to cancel a subscription and see when it ends</summary>
+<br />
+
+```javascript
+  const ending = await clp.subscriptions.cancel('xYZkjABcde')
+  console.log(ending.status, ending.current_period_end) // 'cancelling', the end of the period
+```
+</details>
+
 ## Overriding credentials
 
 If needed, Commerce Layer Provisioning SDK lets you change the client configuration and set it at a request level. To do that, just use the `config()` method or pass the `options` parameter and authenticate the API call with the desired credentials:

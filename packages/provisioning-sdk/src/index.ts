@@ -89,7 +89,7 @@ export type {
 } from '../gen/enum'
 // Resource model types — model.ts declares types only, so a wildcard is safe
 export type * from '../gen/model'
-// Payload types for custom actions
-export type { TransferOwnershipDataType } from './actions'
+// Payload and answer types for custom actions
+export type * from './actions'
 // Client config types
 export type { CommerceLayerConfig, CommerceLayerInitConfig } from './commercelayer'

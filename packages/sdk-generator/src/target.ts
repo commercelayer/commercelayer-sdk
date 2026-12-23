@@ -12,10 +12,17 @@
 export type CustomAction = {
   /** Method name on the generated resource class, e.g. `resend`. */
   name: string
-  /** HTTP verb. Only POST and PATCH are supported by the runtime adapter. */
-  method: 'POST' | 'PATCH'
-  /** Sub-path appended after the resource id, e.g. `resend`. */
+  /** HTTP verb. A GET action takes no payload. */
+  method: 'GET' | 'POST' | 'PATCH'
+  /** Sub-path appended after the resource id (or the type, for a collection action), e.g. `resend`. */
   path: string
+  /** Hangs off the resource type, not an id, e.g. `subscription_changes/preview`. */
+  collection?: boolean
+  /**
+   * Name of a hand-written type the endpoint answers with, exported by the
+   * package like `payload`. Omit for actions whose answer is not used.
+   */
+  returns?: string
   /**
    * Name of a hand-written payload type the action accepts. Omit for actions
    * that take no body. The type must be exported by the package so the

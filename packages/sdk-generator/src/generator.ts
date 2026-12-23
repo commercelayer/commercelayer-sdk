@@ -803,18 +803,29 @@ const customActions = (type: string, resModelInterface: string, operations: stri
   const resId = `${Inflector.singularize(Inflector.underscore(type))}Id`
   for (const action of actions) {
     const hasPayload = Boolean(action.payload)
-    let op = templates.action
-    op = op.replace(/##__ACTION_NAME__##/g, action.name)
-    op = op.replace(/##__RESOURCE_ID__##/g, resId)
-    op = op.replace(/##__RESOURCE_MODEL__##/g, resModelInterface)
-    op = op.replace(/##__ACTION_COMMAND__##/g, action.method)
+    const idParam = action.collection ? '' : `${resId}: string | ${resModelInterface}, `
+    const idLine = action.collection
+      ? ''
+      : `\tconst _${resId} = (${resId} as ${resModelInterface}).id || (${resId} as string)\n`
     // Emits a template-literal path into the generated source, e.g.
     // `memberships/${_membershipId}/resend` — so the `${` must survive as text.
-    op = op.replace(/##__ACTION_PATH__##/g, type + '/' + '${_' + resId + '}' + '/' + action.path)
-    op = op.replace(/##__ACTION_PAYLOAD_PARAM__##/g, hasPayload ? `, payload: ${action.payload}` : '')
-    op = op.replace(/##__ACTION_PAYLOAD_ARG__##/g, hasPayload ? '{ ...payload }' : '{}')
+    const path = action.collection ? `${type}/${action.path}` : type + '/' + '${_' + resId + '}' + '/' + action.path
+    let op = templates.action
+    op = op.replace(/##__ACTION_NAME__##/g, action.name)
+    op = op.replace(/##__ACTION_PARAMS__##/g, idParam + (hasPayload ? `payload: ${action.payload}, ` : ''))
+    op = op.replace(/##__ACTION_ID__##/g, idLine)
+    op = op.replace(/##__ACTION_RETURN__##/g, action.returns ?? 'void')
+    op = op.replace(/##__ACTION_CALL__##/g, action.returns ? 'return' : 'await')
+    op = op.replace(/##__ACTION_GENERIC__##/g, action.returns ? `<${action.returns}>` : '')
+    op = op.replace(/##__ACTION_COMMAND__##/g, action.method)
+    op = op.replace(/##__ACTION_PATH__##/g, path)
+    op = op.replace(
+      /##__ACTION_PAYLOAD_ARG__##/g,
+      hasPayload ? '{ ...payload }' : action.method === 'GET' ? 'undefined' : '{}',
+    )
     operations.push(op)
     if (hasPayload) declared.add(action.payload as string)
+    if (action.returns) declared.add(action.returns)
   }
   return declared
 }
