@@ -6,11 +6,16 @@ const apiResources = [
   'api_credentials',
   'application_memberships',
   'identity_providers',
+  'invoices',
   'memberships',
   'membership_profiles',
   'organizations',
   'permissions',
+  'plans',
   'roles',
+  'subscriptions',
+  'subscription_changes',
+  'subscription_users',
   'users',
   'versions',
   // ##__API_RESOURCE_LIST_STOP__##
@@ -56,6 +61,9 @@ export const creatableResources = [
   'organizations',
   'permissions',
   'roles',
+  'subscriptions',
+  'subscription_changes',
+  'subscription_users',
   // ##__API_RESOURCE_CREATABLE_STOP__##
 ] as const
 
@@ -75,6 +83,7 @@ export const updatableResources = [
   'organizations',
   'permissions',
   'roles',
+  'subscriptions',
   // ##__API_RESOURCE_UPDATABLE_STOP__##
 ] as const
 
@@ -91,6 +100,7 @@ export const deletableResources = [
   'identity_providers',
   'memberships',
   'membership_profiles',
+  'subscription_users',
   // ##__API_RESOURCE_DELETABLE_STOP__##
 ] as const
 
@@ -130,11 +140,16 @@ export type ResourceFields = {
   api_credentials: models.ApiCredential
   application_memberships: models.ApplicationMembership
   identity_providers: models.IdentityProvider
+  invoices: models.Invoice
   memberships: models.Membership
   membership_profiles: models.MembershipProfile
   organizations: models.Organization
   permissions: models.Permission
+  plans: models.Plan
   roles: models.Role
+  subscriptions: models.Subscription
+  subscription_changes: models.SubscriptionChange
+  subscription_users: models.SubscriptionUser
   users: models.User
   versions: models.Version
   // ##__API_RESOURCE_FIELDS_STOP__##
@@ -145,11 +160,16 @@ export type ResourceSortFields = {
   api_credentials: models.ApiCredentialSort
   application_memberships: models.ApplicationMembershipSort
   identity_providers: models.IdentityProviderSort
+  invoices: models.InvoiceSort
   memberships: models.MembershipSort
   membership_profiles: models.MembershipProfileSort
   organizations: models.OrganizationSort
   permissions: models.PermissionSort
+  plans: models.PlanSort
   roles: models.RoleSort
+  subscriptions: models.SubscriptionSort
+  subscription_changes: models.SubscriptionChangeSort
+  subscription_users: models.SubscriptionUserSort
   users: models.UserSort
   versions: models.VersionSort
   // ##__API_RESOURCE_SORTABLE_FIELDS_STOP__##

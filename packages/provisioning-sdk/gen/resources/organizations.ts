@@ -10,17 +10,24 @@ import type {
   ResourceUpdate,
 } from '@runtime/resource'
 import { ApiResource } from '@runtime/resource'
-import type { TransferOwnershipDataType } from '../../src/actions'
+import type {
+  OrganizationAskOwnerDataType,
+  OrganizationUsage,
+  OwnerRequest,
+  TransferOwnershipDataType,
+} from '../../src/actions'
 import type { ApiCredential } from './api_credentials'
 import type { Membership } from './memberships'
 import type { Permission } from './permissions'
 import type { Role } from './roles'
+import type { Subscription, SubscriptionType } from './subscriptions'
 
 type OrganizationType = 'organizations'
 type OrganizationRel = ResourceRel & { type: OrganizationType }
+type SubscriptionRel = ResourceRel & { type: SubscriptionType }
 
-export type OrganizationSort = Pick<Organization, 'id' | 'name' | 'slug' | 'domain'> & ResourceSort
-// export type OrganizationFilter = Pick<Organization, 'id' | 'name' | 'slug' | 'domain' | 'contrast_color' | 'region'> & ResourceFilter
+export type OrganizationSort = Pick<Organization, 'id' | 'name' | 'slug' | 'domain' | 'expires_at'> & ResourceSort
+// export type OrganizationFilter = Pick<Organization, 'id' | 'name' | 'slug' | 'domain' | 'contrast_color' | 'region' | 'expires_at'> & ResourceFilter
 
 /**
  * The Organization object is returned as part of the response body of each successful list, retrieve, create or update API call to the /api/organizations endpoint.
@@ -101,9 +108,29 @@ interface Organization extends Resource {
   subscription_info: Record<string, any>
   /**
    * The organization's configuration.
-   * @example ```{"mfe":{"language":"it-IT","default":{"links":{"cart":"https://cart.example.com/:order_id?accessToken=:access_token","checkout":"https://checkout.example.com/:order_id?accessToken=:access_token","identity":"https://example.com/login","microstore":"https://example.com/microstore/?accessToken=:access_token","my_account":"https://example.com/my-custom-account?accessToken=:access_token"},"checkout":{"optional_billing_info":false,"thankyou_page":"https://example.com/thanks/:lang/:order_id","billing_countries":[{"value":"ES","label":"Espana"},{"value":"IT","label":"Italia"},{"value":"US","label":"Unites States of America"}],"shipping_countries":[{"value":"ES","label":"Espana"},{"value":"IT","label":"Italia"},{"value":"US","label":"Unites States of America"}],"billing_states":{"FR":[{"value":"PA","label":"Paris"},{"value":"LY","label":"Lyon"},{"value":"NI","label":"Nice"},{"value":"MA","label":"Marseille"},{"value":"BO","label":"Bordeaux"}]},"shipping_states":{"FR":[{"value":"PA","label":"Paris"},{"value":"LY","label":"Lyon"},{"value":"NI","label":"Nice"},{"value":"MA","label":"Marseille"},{"value":"BO","label":"Bordeaux"}]},"default_country":"US"},"urls":{"privacy":"https://example.com/privacy/:lang","terms":"https://example.com/terms/:lang"}},"market:id:ZKcv13rT":{"links":{"cart":"https://example.com/custom-cart/:order_id?accessToken=:access_token"},"checkout":{"thankyou_page":"https://example.com/thanks/:order_id"}}},"well-known":{"shopping":{"catalog_mcp_url":"https://catalog-mcp.example.com/mcp","client_id":"abc123example","locale_scopes":{"it-IT":{"id":"ZKcv13rT"},"en-US":{"id":"ZKcv13rT"}},"ui":{"domain":"","csp":{"resourceDomains":["https://data.commercelayer.app","https://cdn.brand.com"],"baseUriDomains":[],"connectDomains":[],"frameDomains":[]}}}}}```
+   * @example ```{"mfe":{"language":"it-IT","default":{"links":{"cart":"https://cart.example.com/:order_id?accessToken=:access_token","checkout":"https://checkout.example.com/:order_id?accessToken=:access_token","identity":"https://example.com/login","microstore":"https://example.com/microstore/?accessToken=:access_token","my_account":"https://example.com/my-custom-account?accessToken=:access_token"},"checkout":{"optional_billing_info":false,"thankyou_page":"https://example.com/thanks/:lang/:order_id","billing_countries":[{"value":"ES","label":"Espana"},{"value":"IT","label":"Italia"},{"value":"US","label":"Unites States of America"}],"shipping_countries":[{"value":"ES","label":"Espana"},{"value":"IT","label":"Italia"},{"value":"US","label":"Unites States of America"}],"billing_states":{"FR":[{"value":"PA","label":"Paris"},{"value":"LY","label":"Lyon"},{"value":"NI","label":"Nice"},{"value":"MA","label":"Marseille"},{"value":"BO","label":"Bordeaux"}]},"shipping_states":{"FR":[{"value":"PA","label":"Paris"},{"value":"LY","label":"Lyon"},{"value":"NI","label":"Nice"},{"value":"MA","label":"Marseille"},{"value":"BO","label":"Bordeaux"}]},"default_country":"US"},"urls":{"privacy":"https://example.com/privacy/:lang","terms":"https://example.com/terms/:lang"}},"market:id:ZKcv13rT":{"links":{"cart":"https://example.com/custom-cart/:order_id?accessToken=:access_token"},"checkout":{"thankyou_page":"https://example.com/thanks/:order_id"}}},"well-known":{"shopping":{"catalog_mcp_url":"https://catalog-mcp.example.com/mcp","client_id":"x3gzE4L6TBzMkKQJpv8YndZDFWnfI1FO7lI2HsXqjM","locale_scopes":{"it-IT":{"id":"ZKcv13rT"},"en-US":{"id":"ZKcv13rT"}},"ui":{"domain":"","csp":{"resourceDomains":["https://data.commercelayer.app","https://cdn.brand.com"],"baseUriDomains":[],"connectDomains":[],"frameDomains":[]}}},"ucp":{"client_id":"x3gzE4L6TBzMkKQJpv8YndZDFWnfI1FO7lI2HsXqjM","markets":["ZKcv13rT"]}}}```
    */
   config?: Record<string, any> | null
+  /**
+   * What the organization added on top of its plan, by entitlement code - blocks of a resource and modules.
+   * @example ```{"markets":{"added":5},"oms":{"enabled":true}}```
+   */
+  entitlements?: Record<string, any> | null
+  /**
+   * The date after which the organization cannot be used any more, on the plans that expire. It is set when the organization is created.
+   * @example ```"2027-03-11T09:00:00.000Z"```
+   */
+  expires_at?: string | null
+  /**
+   * Indicates if the organization can be used. It is false once the organization has expired.
+   * @example ```true```
+   */
+  usable?: boolean | null
+  /**
+   * Indicates if the organization can be used in live mode.
+   * @example ```true```
+   */
+  live_allowed?: boolean | null
   /**
    * Enables the redirect on the new Auth API.
    * @example ```true```
@@ -217,7 +244,7 @@ interface Organization extends Resource {
    */
   coupons_max_code_length?: number | null
   /**
-   * Enables matching the gift card code by its exact value, instead of by its first charachters, default is {GIFT_CARDS_EXACT_CODE_MATCHING}.
+   * Enables matching the gift card code by its exact value, instead of by its first characters, default is {GIFT_CARDS_EXACT_CODE_MATCHING}.
    */
   gift_cards_exact_code_matching?: boolean | null
   /**
@@ -326,7 +353,7 @@ interface Organization extends Resource {
    */
   external_prices_errors?: boolean | null
   /**
-   * Enables the Sku discovery by similarity search.
+   * Enables the SKU discovery by similarity search.
    */
   skus_discovery?: boolean | null
   /**
@@ -338,6 +365,7 @@ interface Organization extends Resource {
    */
   refunds_check_for_pending?: boolean | null
 
+  subscription?: Subscription | null
   memberships?: Membership[] | null
   roles?: Role[] | null
   permissions?: Permission[] | null
@@ -397,9 +425,11 @@ interface OrganizationCreate extends ResourceCreate {
   region?: string | null
   /**
    * The organization's configuration.
-   * @example ```{"mfe":{"language":"it-IT","default":{"links":{"cart":"https://cart.example.com/:order_id?accessToken=:access_token","checkout":"https://checkout.example.com/:order_id?accessToken=:access_token","identity":"https://example.com/login","microstore":"https://example.com/microstore/?accessToken=:access_token","my_account":"https://example.com/my-custom-account?accessToken=:access_token"},"checkout":{"optional_billing_info":false,"thankyou_page":"https://example.com/thanks/:lang/:order_id","billing_countries":[{"value":"ES","label":"Espana"},{"value":"IT","label":"Italia"},{"value":"US","label":"Unites States of America"}],"shipping_countries":[{"value":"ES","label":"Espana"},{"value":"IT","label":"Italia"},{"value":"US","label":"Unites States of America"}],"billing_states":{"FR":[{"value":"PA","label":"Paris"},{"value":"LY","label":"Lyon"},{"value":"NI","label":"Nice"},{"value":"MA","label":"Marseille"},{"value":"BO","label":"Bordeaux"}]},"shipping_states":{"FR":[{"value":"PA","label":"Paris"},{"value":"LY","label":"Lyon"},{"value":"NI","label":"Nice"},{"value":"MA","label":"Marseille"},{"value":"BO","label":"Bordeaux"}]},"default_country":"US"},"urls":{"privacy":"https://example.com/privacy/:lang","terms":"https://example.com/terms/:lang"}},"market:id:ZKcv13rT":{"links":{"cart":"https://example.com/custom-cart/:order_id?accessToken=:access_token"},"checkout":{"thankyou_page":"https://example.com/thanks/:order_id"}}},"well-known":{"shopping":{"catalog_mcp_url":"https://catalog-mcp.example.com/mcp","client_id":"abc123example","locale_scopes":{"it-IT":{"id":"ZKcv13rT"},"en-US":{"id":"ZKcv13rT"}},"ui":{"domain":"","csp":{"resourceDomains":["https://data.commercelayer.app","https://cdn.brand.com"],"baseUriDomains":[],"connectDomains":[],"frameDomains":[]}}}}}```
+   * @example ```{"mfe":{"language":"it-IT","default":{"links":{"cart":"https://cart.example.com/:order_id?accessToken=:access_token","checkout":"https://checkout.example.com/:order_id?accessToken=:access_token","identity":"https://example.com/login","microstore":"https://example.com/microstore/?accessToken=:access_token","my_account":"https://example.com/my-custom-account?accessToken=:access_token"},"checkout":{"optional_billing_info":false,"thankyou_page":"https://example.com/thanks/:lang/:order_id","billing_countries":[{"value":"ES","label":"Espana"},{"value":"IT","label":"Italia"},{"value":"US","label":"Unites States of America"}],"shipping_countries":[{"value":"ES","label":"Espana"},{"value":"IT","label":"Italia"},{"value":"US","label":"Unites States of America"}],"billing_states":{"FR":[{"value":"PA","label":"Paris"},{"value":"LY","label":"Lyon"},{"value":"NI","label":"Nice"},{"value":"MA","label":"Marseille"},{"value":"BO","label":"Bordeaux"}]},"shipping_states":{"FR":[{"value":"PA","label":"Paris"},{"value":"LY","label":"Lyon"},{"value":"NI","label":"Nice"},{"value":"MA","label":"Marseille"},{"value":"BO","label":"Bordeaux"}]},"default_country":"US"},"urls":{"privacy":"https://example.com/privacy/:lang","terms":"https://example.com/terms/:lang"}},"market:id:ZKcv13rT":{"links":{"cart":"https://example.com/custom-cart/:order_id?accessToken=:access_token"},"checkout":{"thankyou_page":"https://example.com/thanks/:order_id"}}},"well-known":{"shopping":{"catalog_mcp_url":"https://catalog-mcp.example.com/mcp","client_id":"x3gzE4L6TBzMkKQJpv8YndZDFWnfI1FO7lI2HsXqjM","locale_scopes":{"it-IT":{"id":"ZKcv13rT"},"en-US":{"id":"ZKcv13rT"}},"ui":{"domain":"","csp":{"resourceDomains":["https://data.commercelayer.app","https://cdn.brand.com"],"baseUriDomains":[],"connectDomains":[],"frameDomains":[]}}},"ucp":{"client_id":"x3gzE4L6TBzMkKQJpv8YndZDFWnfI1FO7lI2HsXqjM","markets":["ZKcv13rT"]}}}```
    */
   config?: Record<string, any> | null
+
+  subscription?: SubscriptionRel | null
 }
 
 interface OrganizationUpdate extends ResourceUpdate {
@@ -450,7 +480,7 @@ interface OrganizationUpdate extends ResourceUpdate {
   gtm_id_test?: string | null
   /**
    * The organization's configuration.
-   * @example ```{"mfe":{"language":"it-IT","default":{"links":{"cart":"https://cart.example.com/:order_id?accessToken=:access_token","checkout":"https://checkout.example.com/:order_id?accessToken=:access_token","identity":"https://example.com/login","microstore":"https://example.com/microstore/?accessToken=:access_token","my_account":"https://example.com/my-custom-account?accessToken=:access_token"},"checkout":{"optional_billing_info":false,"thankyou_page":"https://example.com/thanks/:lang/:order_id","billing_countries":[{"value":"ES","label":"Espana"},{"value":"IT","label":"Italia"},{"value":"US","label":"Unites States of America"}],"shipping_countries":[{"value":"ES","label":"Espana"},{"value":"IT","label":"Italia"},{"value":"US","label":"Unites States of America"}],"billing_states":{"FR":[{"value":"PA","label":"Paris"},{"value":"LY","label":"Lyon"},{"value":"NI","label":"Nice"},{"value":"MA","label":"Marseille"},{"value":"BO","label":"Bordeaux"}]},"shipping_states":{"FR":[{"value":"PA","label":"Paris"},{"value":"LY","label":"Lyon"},{"value":"NI","label":"Nice"},{"value":"MA","label":"Marseille"},{"value":"BO","label":"Bordeaux"}]},"default_country":"US"},"urls":{"privacy":"https://example.com/privacy/:lang","terms":"https://example.com/terms/:lang"}},"market:id:ZKcv13rT":{"links":{"cart":"https://example.com/custom-cart/:order_id?accessToken=:access_token"},"checkout":{"thankyou_page":"https://example.com/thanks/:order_id"}}},"well-known":{"shopping":{"catalog_mcp_url":"https://catalog-mcp.example.com/mcp","client_id":"abc123example","locale_scopes":{"it-IT":{"id":"ZKcv13rT"},"en-US":{"id":"ZKcv13rT"}},"ui":{"domain":"","csp":{"resourceDomains":["https://data.commercelayer.app","https://cdn.brand.com"],"baseUriDomains":[],"connectDomains":[],"frameDomains":[]}}}}}```
+   * @example ```{"mfe":{"language":"it-IT","default":{"links":{"cart":"https://cart.example.com/:order_id?accessToken=:access_token","checkout":"https://checkout.example.com/:order_id?accessToken=:access_token","identity":"https://example.com/login","microstore":"https://example.com/microstore/?accessToken=:access_token","my_account":"https://example.com/my-custom-account?accessToken=:access_token"},"checkout":{"optional_billing_info":false,"thankyou_page":"https://example.com/thanks/:lang/:order_id","billing_countries":[{"value":"ES","label":"Espana"},{"value":"IT","label":"Italia"},{"value":"US","label":"Unites States of America"}],"shipping_countries":[{"value":"ES","label":"Espana"},{"value":"IT","label":"Italia"},{"value":"US","label":"Unites States of America"}],"billing_states":{"FR":[{"value":"PA","label":"Paris"},{"value":"LY","label":"Lyon"},{"value":"NI","label":"Nice"},{"value":"MA","label":"Marseille"},{"value":"BO","label":"Bordeaux"}]},"shipping_states":{"FR":[{"value":"PA","label":"Paris"},{"value":"LY","label":"Lyon"},{"value":"NI","label":"Nice"},{"value":"MA","label":"Marseille"},{"value":"BO","label":"Bordeaux"}]},"default_country":"US"},"urls":{"privacy":"https://example.com/privacy/:lang","terms":"https://example.com/terms/:lang"}},"market:id:ZKcv13rT":{"links":{"cart":"https://example.com/custom-cart/:order_id?accessToken=:access_token"},"checkout":{"thankyou_page":"https://example.com/thanks/:order_id"}}},"well-known":{"shopping":{"catalog_mcp_url":"https://catalog-mcp.example.com/mcp","client_id":"x3gzE4L6TBzMkKQJpv8YndZDFWnfI1FO7lI2HsXqjM","locale_scopes":{"it-IT":{"id":"ZKcv13rT"},"en-US":{"id":"ZKcv13rT"}},"ui":{"domain":"","csp":{"resourceDomains":["https://data.commercelayer.app","https://cdn.brand.com"],"baseUriDomains":[],"connectDomains":[],"frameDomains":[]}}},"ucp":{"client_id":"x3gzE4L6TBzMkKQJpv8YndZDFWnfI1FO7lI2HsXqjM","markets":["ZKcv13rT"]}}}```
    */
   config?: Record<string, any> | null
 }
@@ -480,6 +510,20 @@ class Organizations extends ApiResource<Organization> {
       params,
       options,
     )
+  }
+
+  async subscription(
+    organizationId: string | Organization,
+    params?: QueryParamsRetrieve<Subscription>,
+    options?: ResourcesConfig,
+  ): Promise<Subscription> {
+    const _organizationId = (organizationId as Organization).id || (organizationId as string)
+    return this.resources.fetch<Subscription>(
+      { type: 'subscriptions' },
+      `organizations/${_organizationId}/subscription`,
+      params,
+      options,
+    ) as unknown as Subscription
   }
 
   async memberships(
@@ -545,6 +589,25 @@ class Organizations extends ApiResource<Organization> {
   ): Promise<void> {
     const _organizationId = (organizationId as Organization).id || (organizationId as string)
     await this.resources.action('PATCH', `organizations/${_organizationId}/transfer_ownership`, { ...payload }, options)
+  }
+
+  async usage(organizationId: string | Organization, options?: ResourcesConfig): Promise<OrganizationUsage> {
+    const _organizationId = (organizationId as Organization).id || (organizationId as string)
+    return this.resources.action<OrganizationUsage>('GET', `organizations/${_organizationId}/usage`, undefined, options)
+  }
+
+  async ask_owner(
+    organizationId: string | Organization,
+    payload: OrganizationAskOwnerDataType,
+    options?: ResourcesConfig,
+  ): Promise<OwnerRequest> {
+    const _organizationId = (organizationId as Organization).id || (organizationId as string)
+    return this.resources.action<OwnerRequest>(
+      'POST',
+      `organizations/${_organizationId}/ask_owner`,
+      { ...payload },
+      options,
+    )
   }
 
   isOrganization(resource: any): resource is Organization {

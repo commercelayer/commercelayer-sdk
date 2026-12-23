@@ -54,7 +54,7 @@
                     },
                     "redirect_uri": {
                         "type": "string",
-                        "desc": "The API credential redirect URI.",
+                        "desc": "The API credential redirect URI. It must be an HTTPS URI, unless its host is a loopback address (localhost, 127.0.0.1 or [::1]) used by a local OAuth client.",
                         "creatable": true,
                         "updatable": true,
                         "fetchable": true,
@@ -914,6 +914,358 @@
             }
         },
         {
+            "id": "invoice",
+            "type": "resources",
+            "attributes": {
+                "singleton": false,
+                "deprecated": false,
+                "versions": [
+                    "2026-05"
+                ],
+                "actions": [
+                    "list",
+                    "retrieve"
+                ],
+                "examples": {},
+                "filter_scopes": [],
+                "fields": {
+                    "number": {
+                        "type": "string",
+                        "desc": "The number of the invoice.",
+                        "creatable": false,
+                        "updatable": false,
+                        "fetchable": true,
+                        "filterable": true,
+                        "sortable": true,
+                        "example": "INC-2027-000123"
+                    },
+                    "kind": {
+                        "type": "string",
+                        "desc": "What the invoice is for. One of `upgrade` (the first one of a subscription), `period` (a renewal) or `credit_note`.",
+                        "creatable": false,
+                        "updatable": false,
+                        "fetchable": true,
+                        "filterable": true,
+                        "sortable": false,
+                        "example": "period"
+                    },
+                    "status": {
+                        "type": "string",
+                        "desc": "The status of the invoice. One of `open` or `paid`.",
+                        "creatable": false,
+                        "updatable": false,
+                        "fetchable": true,
+                        "filterable": true,
+                        "sortable": false,
+                        "example": "paid"
+                    },
+                    "currency_code": {
+                        "type": "string",
+                        "desc": "The currency of the invoice.",
+                        "creatable": false,
+                        "updatable": false,
+                        "fetchable": true,
+                        "filterable": true,
+                        "sortable": false,
+                        "example": "USD"
+                    },
+                    "subtotal_amount_cents": {
+                        "type": "integer",
+                        "desc": "The sum of the lines, before tax, in cents.",
+                        "creatable": false,
+                        "updatable": false,
+                        "fetchable": true,
+                        "filterable": false,
+                        "sortable": false,
+                        "example": "2900"
+                    },
+                    "tax_amount_cents": {
+                        "type": "integer",
+                        "desc": "The tax, in cents.",
+                        "creatable": false,
+                        "updatable": false,
+                        "fetchable": true,
+                        "filterable": false,
+                        "sortable": false,
+                        "example": "0"
+                    },
+                    "tax_rate": {
+                        "type": "float",
+                        "desc": "The tax as a percentage of the subtotal.",
+                        "creatable": false,
+                        "updatable": false,
+                        "fetchable": true,
+                        "filterable": false,
+                        "sortable": false,
+                        "example": "0.0"
+                    },
+                    "total_amount_cents": {
+                        "type": "integer",
+                        "desc": "The total, tax included, in cents.",
+                        "creatable": false,
+                        "updatable": false,
+                        "fetchable": true,
+                        "filterable": false,
+                        "sortable": true,
+                        "example": "2900"
+                    },
+                    "amount_paid_cents": {
+                        "type": "integer",
+                        "desc": "What was paid, in cents.",
+                        "creatable": false,
+                        "updatable": false,
+                        "fetchable": true,
+                        "filterable": false,
+                        "sortable": false,
+                        "example": "2900"
+                    },
+                    "amount_remaining_cents": {
+                        "type": "integer",
+                        "desc": "What is still to be paid, in cents.",
+                        "creatable": false,
+                        "updatable": false,
+                        "fetchable": true,
+                        "filterable": false,
+                        "sortable": false,
+                        "example": "0"
+                    },
+                    "line_items": {
+                        "type": "array",
+                        "desc": "The lines of the invoice - the platform fee, the extra blocks, the additions of the last period and its orders.",
+                        "creatable": false,
+                        "updatable": false,
+                        "fetchable": true,
+                        "filterable": false,
+                        "sortable": false
+                    },
+                    "date": {
+                        "type": "datetime",
+                        "desc": "The date the invoice was issued.",
+                        "creatable": false,
+                        "updatable": false,
+                        "fetchable": true,
+                        "filterable": true,
+                        "sortable": true,
+                        "example": "2027-02-28T15:00:00.000Z"
+                    },
+                    "due_date": {
+                        "type": "datetime",
+                        "desc": "The date the invoice is due.",
+                        "creatable": false,
+                        "updatable": false,
+                        "fetchable": true,
+                        "filterable": true,
+                        "sortable": true,
+                        "example": "2027-02-28T15:00:00.000Z"
+                    },
+                    "period_start": {
+                        "type": "datetime",
+                        "desc": "The start of the billing period the invoice opens.",
+                        "creatable": false,
+                        "updatable": false,
+                        "fetchable": true,
+                        "filterable": true,
+                        "sortable": true,
+                        "example": "2027-02-28T15:00:00.000Z"
+                    },
+                    "period_end": {
+                        "type": "datetime",
+                        "desc": "The end of the billing period the invoice opens.",
+                        "creatable": false,
+                        "updatable": false,
+                        "fetchable": true,
+                        "filterable": true,
+                        "sortable": true,
+                        "example": "2027-03-31T15:00:00.000Z"
+                    },
+                    "collection_method": {
+                        "type": "string",
+                        "desc": "How the invoice is paid. One of `charge_automatically` (the card) or `send_invoice` (bank transfer).",
+                        "creatable": false,
+                        "updatable": false,
+                        "fetchable": true,
+                        "filterable": true,
+                        "sortable": false,
+                        "example": "charge_automatically"
+                    },
+                    "paid_at": {
+                        "type": "datetime",
+                        "desc": "The date the invoice was paid.",
+                        "creatable": false,
+                        "updatable": false,
+                        "fetchable": true,
+                        "filterable": true,
+                        "sortable": true,
+                        "example": "2027-02-28T15:00:05.000Z"
+                    },
+                    "paid_via": {
+                        "type": "string",
+                        "desc": "How the invoice was paid.",
+                        "creatable": false,
+                        "updatable": false,
+                        "fetchable": true,
+                        "filterable": false,
+                        "sortable": false,
+                        "example": "card"
+                    },
+                    "payment_attempts": {
+                        "type": "integer",
+                        "desc": "How many times the card was charged for the invoice.",
+                        "creatable": false,
+                        "updatable": false,
+                        "fetchable": true,
+                        "filterable": false,
+                        "sortable": false,
+                        "example": "1"
+                    },
+                    "last_payment_error": {
+                        "type": "string",
+                        "desc": "Why the last charge was refused.",
+                        "creatable": false,
+                        "updatable": false,
+                        "fetchable": true,
+                        "filterable": false,
+                        "sortable": false,
+                        "example": "Your card was declined."
+                    },
+                    "customer_details": {
+                        "type": "object",
+                        "desc": "Who is invoiced, as it was when the invoice was issued.",
+                        "creatable": false,
+                        "updatable": false,
+                        "fetchable": true,
+                        "filterable": false,
+                        "sortable": false
+                    },
+                    "issuer_details": {
+                        "type": "object",
+                        "desc": "The company that issued the invoice, as it was when the invoice was issued.",
+                        "creatable": false,
+                        "updatable": false,
+                        "fetchable": true,
+                        "filterable": false,
+                        "sortable": false
+                    },
+                    "id": {
+                        "format": "id",
+                        "type": "string",
+                        "desc": "Unique identifier for the resource (hash).",
+                        "required": "required",
+                        "creatable": false,
+                        "updatable": false,
+                        "fetchable": true,
+                        "filterable": true,
+                        "sortable": true,
+                        "example": "XAyRWNUzyN"
+                    },
+                    "created_at": {
+                        "type": "datetime",
+                        "desc": "Time at which the resource was created.",
+                        "required": "required",
+                        "creatable": false,
+                        "updatable": false,
+                        "fetchable": true,
+                        "filterable": true,
+                        "sortable": true,
+                        "example": "2018-01-01T12:00:00.000Z"
+                    },
+                    "updated_at": {
+                        "type": "datetime",
+                        "desc": "Time at which the resource was last updated.",
+                        "required": "required",
+                        "creatable": false,
+                        "updatable": false,
+                        "fetchable": true,
+                        "filterable": true,
+                        "sortable": true,
+                        "example": "2018-01-01T12:00:00.000Z"
+                    },
+                    "reference": {
+                        "type": "string",
+                        "desc": "A string that you can use to add any external identifier to the resource. This can be useful for integrating the resource to an external system, like an ERP, a marketing tool, a CRM, or whatever.",
+                        "required": "optional",
+                        "creatable": true,
+                        "updatable": true,
+                        "fetchable": true,
+                        "filterable": true,
+                        "sortable": true,
+                        "example": "ANY-EXTERNAL-REFEFERNCE"
+                    },
+                    "reference_origin": {
+                        "type": "string",
+                        "desc": "Any identifier of the third party system that defines the reference code.",
+                        "required": "optional",
+                        "creatable": true,
+                        "updatable": true,
+                        "fetchable": true,
+                        "filterable": true,
+                        "sortable": true,
+                        "example": "ANY-EXTERNAL-REFEFERNCE-ORIGIN"
+                    },
+                    "metadata": {
+                        "type": "object",
+                        "desc": "Set of key-value pairs that you can attach to the resource. This can be useful for storing additional information about the resource in a structured format.",
+                        "required": "optional",
+                        "creatable": true,
+                        "updatable": true,
+                        "fetchable": true,
+                        "filterable": true,
+                        "sortable": false,
+                        "example": {
+                            "foo": "bar"
+                        }
+                    }
+                },
+                "relationships": {
+                    "subscription": {
+                        "type": "has_one",
+                        "desc": "The subscription the invoice is of.",
+                        "creatable": false,
+                        "updatable": false,
+                        "filterable": true,
+                        "sortable": false,
+                        "parent_resource": "V1::InvoiceResource",
+                        "class_name": "Subscription"
+                    }
+                },
+                "filters": [
+                    "id",
+                    "number",
+                    "kind",
+                    "status",
+                    "currency_code",
+                    "date",
+                    "due_date",
+                    "period_start",
+                    "period_end",
+                    "collection_method",
+                    "paid_at",
+                    "created_at",
+                    "updated_at",
+                    "reference",
+                    "reference_origin",
+                    "metadata",
+                    "q",
+                    "subscription_id",
+                    "ids",
+                    "date_from",
+                    "date_to",
+                    "due_date_from",
+                    "due_date_to",
+                    "period_start_from",
+                    "period_start_to",
+                    "period_end_from",
+                    "period_end_to",
+                    "paid_at_from",
+                    "paid_at_to",
+                    "created_at_from",
+                    "created_at_to",
+                    "updated_at_from",
+                    "updated_at_to"
+                ]
+            }
+        },
+        {
             "id": "membership",
             "type": "resources",
             "attributes": {
@@ -1632,7 +1984,7 @@
                             "well-known": {
                                 "shopping": {
                                     "catalog_mcp_url": "https://catalog-mcp.example.com/mcp",
-                                    "client_id": "abc123example",
+                                    "client_id": "x3gzE4L6TBzMkKQJpv8YndZDFWnfI1FO7lI2HsXqjM",
                                     "locale_scopes": {
                                         "it-IT": {
                                             "id": "ZKcv13rT"
@@ -1653,9 +2005,62 @@
                                             "frameDomains": []
                                         }
                                     }
+                                },
+                                "ucp": {
+                                    "client_id": "x3gzE4L6TBzMkKQJpv8YndZDFWnfI1FO7lI2HsXqjM",
+                                    "markets": [
+                                        "ZKcv13rT"
+                                    ]
                                 }
                             }
                         }
+                    },
+                    "entitlements": {
+                        "type": "object",
+                        "desc": "What the organization added on top of its plan, by entitlement code - blocks of a resource and modules.",
+                        "creatable": false,
+                        "updatable": false,
+                        "fetchable": true,
+                        "filterable": false,
+                        "sortable": false,
+                        "example": {
+                            "markets": {
+                                "added": 5
+                            },
+                            "oms": {
+                                "enabled": true
+                            }
+                        }
+                    },
+                    "expires_at": {
+                        "type": "datetime",
+                        "desc": "The date after which the organization cannot be used any more, on the plans that expire. It is set when the organization is created.",
+                        "creatable": false,
+                        "updatable": false,
+                        "fetchable": true,
+                        "filterable": true,
+                        "sortable": true,
+                        "example": "2027-03-11T09:00:00.000Z"
+                    },
+                    "usable": {
+                        "type": "boolean",
+                        "desc": "Indicates if the organization can be used. It is false once the organization has expired.",
+                        "creatable": false,
+                        "updatable": false,
+                        "fetchable": true,
+                        "filterable": false,
+                        "sortable": false,
+                        "example": "true"
+                    },
+                    "live_allowed": {
+                        "type": "boolean",
+                        "desc": "Indicates if the organization can be used in live mode.",
+                        "creatable": false,
+                        "updatable": false,
+                        "fetchable": true,
+                        "filterable": false,
+                        "sortable": false,
+                        "example": "true"
                     },
                     "api_auth_redirect": {
                         "type": "boolean",
@@ -1780,7 +2185,7 @@
                     },
                     "orders_min_rebuild_shipments_lapse": {
                         "type": "float",
-                        "default": 0,
+                        "default": 0.0,
                         "desc": "The minimum lapse in fraction of seconds to be observed between two consecutive shipments rebuilt. If shipments rebuilt is triggered within the minimum lapse, the update is performed, but no rebuilt is done.",
                         "creatable": false,
                         "updatable": false,
@@ -1791,7 +2196,7 @@
                     },
                     "orders_min_refresh_lapse": {
                         "type": "float",
-                        "default": 0,
+                        "default": 0.0,
                         "desc": "The minimum lapse in fraction of seconds to be observed between two consecutive order refreshes. If refresh is triggered within the minimum lapse, the update is performed, but no order refresh is done.",
                         "creatable": false,
                         "updatable": false,
@@ -1924,7 +2329,7 @@
                     "gift_cards_exact_code_matching": {
                         "type": "boolean",
                         "default": false,
-                        "desc": "Enables matching the gift card code by its exact value, instead of by its first charachters, default is {GIFT_CARDS_EXACT_CODE_MATCHING}.",
+                        "desc": "Enables matching the gift card code by its exact value, instead of by its first characters, default is {GIFT_CARDS_EXACT_CODE_MATCHING}.",
                         "creatable": false,
                         "updatable": false,
                         "fetchable": true,
@@ -2178,7 +2583,7 @@
                     "skus_discovery": {
                         "type": "boolean",
                         "default": false,
-                        "desc": "Enables the Sku discovery by similarity search.",
+                        "desc": "Enables the SKU discovery by similarity search.",
                         "creatable": false,
                         "updatable": false,
                         "fetchable": true,
@@ -2279,6 +2684,16 @@
                     }
                 },
                 "relationships": {
+                    "subscription": {
+                        "type": "has_one",
+                        "desc": "The subscription that pays for the organization. It can be given when the organization is created, by an owner of a paid subscription that has room for it. Without it the organization starts on its own Sandbox subscription.",
+                        "creatable": true,
+                        "updatable": false,
+                        "filterable": true,
+                        "sortable": false,
+                        "parent_resource": "V1::OrganizationResource",
+                        "class_name": "Subscription"
+                    },
                     "memberships": {
                         "type": "has_many",
                         "desc": "The memberships associated to the organization.",
@@ -2327,17 +2742,21 @@
                     "domain",
                     "contrast_color",
                     "region",
+                    "expires_at",
                     "created_at",
                     "updated_at",
                     "reference",
                     "reference_origin",
                     "metadata",
                     "q",
+                    "subscription_id",
                     "memberships_id",
                     "roles_id",
                     "permissions_id",
                     "api_credentials_id",
                     "ids",
+                    "expires_at_from",
+                    "expires_at_to",
                     "created_at_from",
                     "created_at_to",
                     "updated_at_from",
@@ -2620,6 +3039,106 @@
                         "sortable": false,
                         "example": "Developer"
                     },
+                    "code": {
+                        "type": "string",
+                        "desc": "The code of the plan. One of `sandbox`, `self_service` or `enterprise`. Empty on legacy plans.",
+                        "creatable": false,
+                        "updatable": false,
+                        "fetchable": true,
+                        "filterable": true,
+                        "sortable": false,
+                        "example": "self_service"
+                    },
+                    "version": {
+                        "type": "integer",
+                        "desc": "The version of the plan. A new price or limit is a new version, existing subscriptions stay on theirs.",
+                        "creatable": false,
+                        "updatable": false,
+                        "fetchable": true,
+                        "filterable": true,
+                        "sortable": true,
+                        "example": "1"
+                    },
+                    "status": {
+                        "type": "string",
+                        "desc": "The status of the version. One of `draft`, `active` or `retired`.",
+                        "creatable": false,
+                        "updatable": false,
+                        "fetchable": true,
+                        "filterable": true,
+                        "sortable": false,
+                        "example": "active"
+                    },
+                    "visibility": {
+                        "type": "string",
+                        "desc": "Indicates if the version is offered to everybody (`public`) or not (`private`).",
+                        "creatable": false,
+                        "updatable": false,
+                        "fetchable": true,
+                        "filterable": true,
+                        "sortable": false,
+                        "example": "public"
+                    },
+                    "platform_fee_cents": {
+                        "type": "integer",
+                        "desc": "The monthly platform fee, in cents.",
+                        "creatable": false,
+                        "updatable": false,
+                        "fetchable": true,
+                        "filterable": false,
+                        "sortable": true,
+                        "example": "29900"
+                    },
+                    "billing_cycle": {
+                        "type": "string",
+                        "desc": "How often the plan is invoiced. One of `monthly`, `quarterly` or `annual`.",
+                        "creatable": false,
+                        "updatable": false,
+                        "fetchable": true,
+                        "filterable": true,
+                        "sortable": false,
+                        "example": "monthly"
+                    },
+                    "expires_after_days": {
+                        "type": "integer",
+                        "desc": "The number of days after which an organization on this plan expires.",
+                        "creatable": false,
+                        "updatable": false,
+                        "fetchable": true,
+                        "filterable": false,
+                        "sortable": false,
+                        "example": "60"
+                    },
+                    "payment_terms_days": {
+                        "type": "integer",
+                        "desc": "The number of days an invoice of this plan can be paid in.",
+                        "creatable": false,
+                        "updatable": false,
+                        "fetchable": true,
+                        "filterable": false,
+                        "sortable": false,
+                        "example": "30"
+                    },
+                    "entitlements": {
+                        "type": "object",
+                        "desc": "What the plan gives, by entitlement code - resources with their included quantity, block price and maximum, order rates, modules and features.",
+                        "creatable": false,
+                        "updatable": false,
+                        "fetchable": true,
+                        "filterable": false,
+                        "sortable": false,
+                        "example": {
+                            "markets": {
+                                "included": 10,
+                                "block_size": 1,
+                                "block_cents": 500,
+                                "max": 30
+                            },
+                            "orders": {
+                                "rate_cents": 20
+                            }
+                        }
+                    },
                     "limits": {
                         "type": "object",
                         "desc": "The limits associated to the plan.",
@@ -2712,6 +3231,11 @@
                     "price_cents",
                     "currency_code",
                     "name",
+                    "code",
+                    "version",
+                    "status",
+                    "visibility",
+                    "billing_cycle",
                     "created_at",
                     "updated_at",
                     "reference",
@@ -2937,7 +3461,8 @@
                 "actions": [
                     "create",
                     "list",
-                    "retrieve"
+                    "retrieve",
+                    "update"
                 ],
                 "examples": {},
                 "filter_scopes": [],
@@ -2955,7 +3480,7 @@
                     },
                     "status": {
                         "type": "string",
-                        "desc": "The subscription status. One of `draft` (default), `pending`, `activated`, `expired`, `canceled` or `error`.",
+                        "desc": "The subscription status. One of `draft` (default), `pending`, `activated`, `expired`, `canceled` or `error` for a legacy subscription. One of `active`, `past_due`, `suspended`, `cancelling`, `canceled` or `expired` for a subscription on a plan version.",
                         "creatable": false,
                         "updatable": false,
                         "fetchable": true,
@@ -2968,7 +3493,11 @@
                             "activated",
                             "expired",
                             "canceled",
-                            "error"
+                            "error",
+                            "active",
+                            "past_due",
+                            "suspended",
+                            "cancelling"
                         ],
                         "aasm": true
                     },
@@ -3016,6 +3545,157 @@
                         "filterable": true,
                         "sortable": false,
                         "example": "inc"
+                    },
+                    "current_period_start": {
+                        "type": "datetime",
+                        "desc": "The start of the current billing period.",
+                        "creatable": false,
+                        "updatable": false,
+                        "fetchable": true,
+                        "filterable": true,
+                        "sortable": true,
+                        "example": "2027-01-01T00:00:00.000Z"
+                    },
+                    "current_period_end": {
+                        "type": "datetime",
+                        "desc": "The end of the current billing period.",
+                        "creatable": false,
+                        "updatable": false,
+                        "fetchable": true,
+                        "filterable": true,
+                        "sortable": true,
+                        "example": "2027-01-31T23:59:59.000Z"
+                    },
+                    "canceled_at": {
+                        "type": "datetime",
+                        "desc": "The date the subscription was canceled.",
+                        "creatable": false,
+                        "updatable": false,
+                        "fetchable": true,
+                        "filterable": true,
+                        "sortable": false,
+                        "example": "2027-03-01T00:00:00.000Z"
+                    },
+                    "platform_fee_cents": {
+                        "delegate": "effective_platform_fee_cents",
+                        "type": "integer",
+                        "desc": "The monthly platform fee, in cents - the one of the contract if it has its own, otherwise the one of the plan.",
+                        "creatable": false,
+                        "updatable": false,
+                        "fetchable": true,
+                        "filterable": false,
+                        "sortable": false,
+                        "example": "29900"
+                    },
+                    "billing_cycle": {
+                        "delegate": "effective_billing_cycle",
+                        "type": "string",
+                        "desc": "How often the subscription is invoiced. One of `monthly`, `quarterly` or `annual`.",
+                        "creatable": false,
+                        "updatable": false,
+                        "fetchable": true,
+                        "filterable": false,
+                        "sortable": false,
+                        "example": "monthly"
+                    },
+                    "payment_terms_days": {
+                        "delegate": "effective_payment_terms_days",
+                        "type": "integer",
+                        "desc": "The number of days an invoice can be paid in.",
+                        "creatable": false,
+                        "updatable": false,
+                        "fetchable": true,
+                        "filterable": false,
+                        "sortable": false,
+                        "example": "30"
+                    },
+                    "currency_code": {
+                        "type": "string",
+                        "desc": "The currency of the subscription, the one of its plan.",
+                        "creatable": false,
+                        "updatable": false,
+                        "fetchable": true,
+                        "filterable": false,
+                        "sortable": false,
+                        "example": "USD"
+                    },
+                    "collection_method": {
+                        "type": "string",
+                        "desc": "How the subscription is paid. One of `charge_automatically` (card) or `send_invoice` (bank transfer).",
+                        "creatable": false,
+                        "updatable": false,
+                        "fetchable": true,
+                        "filterable": true,
+                        "sortable": false,
+                        "example": "charge_automatically"
+                    },
+                    "payer_email": {
+                        "type": "string",
+                        "desc": "The email invoices and payment alerts are sent to.",
+                        "creatable": false,
+                        "updatable": true,
+                        "fetchable": true,
+                        "filterable": false,
+                        "sortable": false,
+                        "example": "billing@commercelayer.io"
+                    },
+                    "billing_address": {
+                        "type": "object",
+                        "desc": "The billing details shown on every invoice.",
+                        "creatable": false,
+                        "updatable": true,
+                        "fetchable": true,
+                        "filterable": false,
+                        "sortable": false,
+                        "example": {
+                            "address_name": "ACME Inc",
+                            "address_line1": "1 Main St",
+                            "address_country": "US"
+                        }
+                    },
+                    "payment_method": {
+                        "delegate": "card",
+                        "type": "object",
+                        "desc": "The card on file - brand, last four digits and expiry.",
+                        "creatable": false,
+                        "updatable": false,
+                        "fetchable": true,
+                        "filterable": false,
+                        "sortable": false,
+                        "example": {
+                            "brand": "visa",
+                            "last4": "4242",
+                            "exp_month": 8,
+                            "exp_year": 2028
+                        }
+                    },
+                    "overrides": {
+                        "type": "array",
+                        "desc": "The values of the contract that replace the ones of the plan, each with its validity. Enterprise only.",
+                        "creatable": false,
+                        "updatable": false,
+                        "fetchable": true,
+                        "filterable": false,
+                        "sortable": false,
+                        "example": [
+                            {
+                                "code": "orders",
+                                "key": "rate_cents",
+                                "value": 12,
+                                "valid_from": "2027-01-01",
+                                "valid_until": "2027-12-31"
+                            }
+                        ]
+                    },
+                    "live_allowed": {
+                        "type": "boolean",
+                        "desc": "Indicates if the organizations of the subscription can be used in live mode.",
+                        "creatable": false,
+                        "updatable": false,
+                        "fetchable": true,
+                        "filterable": false,
+                        "sortable": false,
+                        "example": "true"
                     },
                     "id": {
                         "format": "id",
@@ -3088,6 +3768,37 @@
                     }
                 },
                 "relationships": {
+                    "invoices": {
+                        "type": "has_many",
+                        "relation_name": "issued_invoices",
+                        "desc": "The invoices of the subscription.",
+                        "creatable": false,
+                        "updatable": false,
+                        "filterable": false,
+                        "sortable": false,
+                        "parent_resource": "V1::SubscriptionResource",
+                        "class_name": "Invoice"
+                    },
+                    "subscription_changes": {
+                        "type": "has_many",
+                        "desc": "The history of the changes to what the organizations of the subscription get.",
+                        "creatable": false,
+                        "updatable": false,
+                        "filterable": false,
+                        "sortable": false,
+                        "parent_resource": "V1::SubscriptionResource",
+                        "class_name": "SubscriptionChange"
+                    },
+                    "subscription_users": {
+                        "type": "has_many",
+                        "desc": "The owners of the subscription.",
+                        "creatable": false,
+                        "updatable": false,
+                        "filterable": true,
+                        "sortable": false,
+                        "parent_resource": "V1::SubscriptionResource",
+                        "class_name": "SubscriptionUser"
+                    },
                     "plan": {
                         "type": "has_one",
                         "desc": "The plan associated to the subscription.",
@@ -3118,14 +3829,463 @@
                     "stripe_id",
                     "cancellable",
                     "account_type",
+                    "current_period_start",
+                    "current_period_end",
+                    "canceled_at",
+                    "collection_method",
                     "created_at",
                     "updated_at",
                     "reference",
                     "reference_origin",
                     "metadata",
                     "q",
+                    "subscription_users_id",
                     "plan_id",
                     "billing_profile_id",
+                    "ids",
+                    "current_period_start_from",
+                    "current_period_start_to",
+                    "current_period_end_from",
+                    "current_period_end_to",
+                    "canceled_at_from",
+                    "canceled_at_to",
+                    "created_at_from",
+                    "created_at_to",
+                    "updated_at_from",
+                    "updated_at_to"
+                ]
+            }
+        },
+        {
+            "id": "subscription_change",
+            "type": "resources",
+            "attributes": {
+                "singleton": false,
+                "deprecated": false,
+                "versions": [
+                    "2026-05"
+                ],
+                "actions": [
+                    "create",
+                    "list",
+                    "retrieve"
+                ],
+                "examples": {},
+                "filter_scopes": [],
+                "fields": {
+                    "kind": {
+                        "type": "string",
+                        "desc": "The kind of change. One of `add` (blocks of a resource are added), `release` (blocks are given back at the end of the period), `enable` or `disable` (a module is switched on or off). A `plan` change is written by an upgrade and cannot be created.",
+                        "required": "required",
+                        "creatable": true,
+                        "updatable": false,
+                        "fetchable": true,
+                        "filterable": true,
+                        "sortable": false,
+                        "example": "add",
+                        "enum": [
+                            "add",
+                            "release",
+                            "enable",
+                            "disable"
+                        ]
+                    },
+                    "entitlement_code": {
+                        "type": "string",
+                        "desc": "The resource or the module the change is about.",
+                        "required": "required",
+                        "creatable": true,
+                        "updatable": false,
+                        "fetchable": true,
+                        "filterable": true,
+                        "sortable": false,
+                        "example": "markets"
+                    },
+                    "quantity": {
+                        "type": "integer",
+                        "desc": "The units to add or to release. Always positive, and a multiple of the block the plan sells.",
+                        "creatable": true,
+                        "updatable": false,
+                        "fetchable": false,
+                        "filterable": false,
+                        "sortable": false,
+                        "example": "5"
+                    },
+                    "quantity_delta": {
+                        "type": "integer",
+                        "desc": "The units the change adds (positive) or releases (negative).",
+                        "creatable": false,
+                        "updatable": false,
+                        "fetchable": true,
+                        "filterable": false,
+                        "sortable": false,
+                        "example": "5"
+                    },
+                    "block_cents": {
+                        "type": "integer",
+                        "desc": "The monthly price of one block when the change was made, in cents.",
+                        "creatable": false,
+                        "updatable": false,
+                        "fetchable": true,
+                        "filterable": false,
+                        "sortable": false,
+                        "example": "500"
+                    },
+                    "monthly_cents": {
+                        "type": "integer",
+                        "desc": "What the change adds to (or takes from) the price of a month, in cents.",
+                        "creatable": false,
+                        "updatable": false,
+                        "fetchable": true,
+                        "filterable": false,
+                        "sortable": false,
+                        "example": "2500"
+                    },
+                    "proration_cents": {
+                        "type": "integer",
+                        "desc": "For blocks that are added, the amount for the days left in the current period, in cents. It goes on the next invoice.",
+                        "creatable": false,
+                        "updatable": false,
+                        "fetchable": true,
+                        "filterable": false,
+                        "sortable": false,
+                        "example": "1000"
+                    },
+                    "status": {
+                        "type": "string",
+                        "desc": "One of `applied` or `pending` (a release that waits for the end of the period).",
+                        "creatable": false,
+                        "updatable": false,
+                        "fetchable": true,
+                        "filterable": false,
+                        "sortable": false,
+                        "example": "applied",
+                        "enum": [
+                            "applied",
+                            "pending"
+                        ]
+                    },
+                    "effective_at": {
+                        "type": "datetime",
+                        "desc": "The date the change takes effect.",
+                        "creatable": false,
+                        "updatable": false,
+                        "fetchable": true,
+                        "filterable": true,
+                        "sortable": true,
+                        "example": "2027-01-19T10:00:00.000Z"
+                    },
+                    "applied_at": {
+                        "type": "datetime",
+                        "desc": "The date the change was applied to the organization. Empty while it is pending.",
+                        "creatable": false,
+                        "updatable": false,
+                        "fetchable": true,
+                        "filterable": true,
+                        "sortable": true,
+                        "example": "2027-01-19T10:00:00.000Z"
+                    },
+                    "before": {
+                        "type": "object",
+                        "desc": "What the organization had for this entitlement before the change.",
+                        "creatable": false,
+                        "updatable": false,
+                        "fetchable": true,
+                        "filterable": false,
+                        "sortable": false,
+                        "example": {
+                            "added": 5
+                        }
+                    },
+                    "after": {
+                        "type": "object",
+                        "desc": "What the organization has for this entitlement after the change.",
+                        "creatable": false,
+                        "updatable": false,
+                        "fetchable": true,
+                        "filterable": false,
+                        "sortable": false,
+                        "example": {
+                            "added": 10
+                        }
+                    },
+                    "id": {
+                        "format": "id",
+                        "type": "string",
+                        "desc": "Unique identifier for the resource (hash).",
+                        "required": "required",
+                        "creatable": false,
+                        "updatable": false,
+                        "fetchable": true,
+                        "filterable": true,
+                        "sortable": true,
+                        "example": "XAyRWNUzyN"
+                    },
+                    "created_at": {
+                        "type": "datetime",
+                        "desc": "Time at which the resource was created.",
+                        "required": "required",
+                        "creatable": false,
+                        "updatable": false,
+                        "fetchable": true,
+                        "filterable": true,
+                        "sortable": true,
+                        "example": "2018-01-01T12:00:00.000Z"
+                    },
+                    "updated_at": {
+                        "type": "datetime",
+                        "desc": "Time at which the resource was last updated.",
+                        "required": "required",
+                        "creatable": false,
+                        "updatable": false,
+                        "fetchable": true,
+                        "filterable": true,
+                        "sortable": true,
+                        "example": "2018-01-01T12:00:00.000Z"
+                    },
+                    "reference": {
+                        "type": "string",
+                        "desc": "A string that you can use to add any external identifier to the resource. This can be useful for integrating the resource to an external system, like an ERP, a marketing tool, a CRM, or whatever.",
+                        "required": "optional",
+                        "creatable": true,
+                        "updatable": true,
+                        "fetchable": true,
+                        "filterable": true,
+                        "sortable": true,
+                        "example": "ANY-EXTERNAL-REFEFERNCE"
+                    },
+                    "reference_origin": {
+                        "type": "string",
+                        "desc": "Any identifier of the third party system that defines the reference code.",
+                        "required": "optional",
+                        "creatable": true,
+                        "updatable": true,
+                        "fetchable": true,
+                        "filterable": true,
+                        "sortable": true,
+                        "example": "ANY-EXTERNAL-REFEFERNCE-ORIGIN"
+                    },
+                    "metadata": {
+                        "type": "object",
+                        "desc": "Set of key-value pairs that you can attach to the resource. This can be useful for storing additional information about the resource in a structured format.",
+                        "required": "optional",
+                        "creatable": true,
+                        "updatable": true,
+                        "fetchable": true,
+                        "filterable": true,
+                        "sortable": false,
+                        "example": {
+                            "foo": "bar"
+                        }
+                    }
+                },
+                "relationships": {
+                    "organization": {
+                        "type": "has_one",
+                        "desc": "The organization the change is for.",
+                        "required": "required",
+                        "creatable": true,
+                        "updatable": false,
+                        "filterable": true,
+                        "sortable": false,
+                        "parent_resource": "V1::SubscriptionChangeResource",
+                        "class_name": "Organization"
+                    },
+                    "subscription": {
+                        "type": "has_one",
+                        "desc": "The subscription of the organization.",
+                        "creatable": false,
+                        "updatable": false,
+                        "filterable": true,
+                        "sortable": false,
+                        "parent_resource": "V1::SubscriptionChangeResource",
+                        "class_name": "Subscription"
+                    }
+                },
+                "filters": [
+                    "id",
+                    "kind",
+                    "entitlement_code",
+                    "effective_at",
+                    "applied_at",
+                    "created_at",
+                    "updated_at",
+                    "reference",
+                    "reference_origin",
+                    "metadata",
+                    "q",
+                    "organization_id",
+                    "subscription_id",
+                    "ids",
+                    "effective_at_from",
+                    "effective_at_to",
+                    "applied_at_from",
+                    "applied_at_to",
+                    "created_at_from",
+                    "created_at_to",
+                    "updated_at_from",
+                    "updated_at_to"
+                ]
+            }
+        },
+        {
+            "id": "subscription_user",
+            "type": "resources",
+            "attributes": {
+                "singleton": false,
+                "deprecated": false,
+                "versions": [
+                    "2026-05"
+                ],
+                "actions": [
+                    "create",
+                    "list",
+                    "retrieve",
+                    "delete"
+                ],
+                "examples": {},
+                "filter_scopes": [],
+                "fields": {
+                    "user_email": {
+                        "type": "string",
+                        "desc": "The email of the owner. When it belongs to a registered user the owner is active at once, otherwise it stays pending until that email signs up.",
+                        "required": "required",
+                        "creatable": true,
+                        "updatable": false,
+                        "fetchable": true,
+                        "filterable": true,
+                        "sortable": false,
+                        "example": "commercelayer@commercelayer.io"
+                    },
+                    "user_first_name": {
+                        "type": "string",
+                        "desc": "The first name of the owner.",
+                        "creatable": false,
+                        "updatable": false,
+                        "fetchable": true,
+                        "filterable": false,
+                        "sortable": false,
+                        "example": "John"
+                    },
+                    "user_last_name": {
+                        "type": "string",
+                        "desc": "The last name of the owner.",
+                        "creatable": false,
+                        "updatable": false,
+                        "fetchable": true,
+                        "filterable": false,
+                        "sortable": false,
+                        "example": "Doe"
+                    },
+                    "status": {
+                        "type": "string",
+                        "desc": "The owner status. One of `pending` (default) or `active`.",
+                        "creatable": false,
+                        "updatable": false,
+                        "fetchable": true,
+                        "filterable": true,
+                        "sortable": false,
+                        "example": "active",
+                        "enum": [
+                            "pending",
+                            "active"
+                        ],
+                        "aasm": true
+                    },
+                    "id": {
+                        "format": "id",
+                        "type": "string",
+                        "desc": "Unique identifier for the resource (hash).",
+                        "required": "required",
+                        "creatable": false,
+                        "updatable": false,
+                        "fetchable": true,
+                        "filterable": true,
+                        "sortable": true,
+                        "example": "XAyRWNUzyN"
+                    },
+                    "created_at": {
+                        "type": "datetime",
+                        "desc": "Time at which the resource was created.",
+                        "required": "required",
+                        "creatable": false,
+                        "updatable": false,
+                        "fetchable": true,
+                        "filterable": true,
+                        "sortable": true,
+                        "example": "2018-01-01T12:00:00.000Z"
+                    },
+                    "updated_at": {
+                        "type": "datetime",
+                        "desc": "Time at which the resource was last updated.",
+                        "required": "required",
+                        "creatable": false,
+                        "updatable": false,
+                        "fetchable": true,
+                        "filterable": true,
+                        "sortable": true,
+                        "example": "2018-01-01T12:00:00.000Z"
+                    },
+                    "reference": {
+                        "type": "string",
+                        "desc": "A string that you can use to add any external identifier to the resource. This can be useful for integrating the resource to an external system, like an ERP, a marketing tool, a CRM, or whatever.",
+                        "required": "optional",
+                        "creatable": true,
+                        "updatable": true,
+                        "fetchable": true,
+                        "filterable": true,
+                        "sortable": true,
+                        "example": "ANY-EXTERNAL-REFEFERNCE"
+                    },
+                    "reference_origin": {
+                        "type": "string",
+                        "desc": "Any identifier of the third party system that defines the reference code.",
+                        "required": "optional",
+                        "creatable": true,
+                        "updatable": true,
+                        "fetchable": true,
+                        "filterable": true,
+                        "sortable": true,
+                        "example": "ANY-EXTERNAL-REFEFERNCE-ORIGIN"
+                    },
+                    "metadata": {
+                        "type": "object",
+                        "desc": "Set of key-value pairs that you can attach to the resource. This can be useful for storing additional information about the resource in a structured format.",
+                        "required": "optional",
+                        "creatable": true,
+                        "updatable": true,
+                        "fetchable": true,
+                        "filterable": true,
+                        "sortable": false,
+                        "example": {
+                            "foo": "bar"
+                        }
+                    }
+                },
+                "relationships": {
+                    "subscription": {
+                        "type": "has_one",
+                        "desc": "The subscription the user is an owner of.",
+                        "required": "required",
+                        "creatable": true,
+                        "updatable": false,
+                        "filterable": true,
+                        "sortable": false,
+                        "parent_resource": "V1::SubscriptionUserResource",
+                        "class_name": "Subscription"
+                    }
+                },
+                "filters": [
+                    "id",
+                    "user_email",
+                    "status",
+                    "created_at",
+                    "updated_at",
+                    "reference",
+                    "reference_origin",
+                    "metadata",
+                    "q",
+                    "subscription_id",
                     "ids",
                     "created_at_from",
                     "created_at_to",
@@ -3508,7 +4668,7 @@
         }
     ],
     "meta": {
-        "record_count": 13,
+        "record_count": 16,
         "page_count": 1
     }
 }

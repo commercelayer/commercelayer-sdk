@@ -21,6 +21,7 @@ export type {
   IdentityProviderSort,
   IdentityProviderUpdate,
 } from './resources/identity_providers'
+export type { Invoice, InvoiceSort } from './resources/invoices'
 export type {
   MembershipProfile,
   MembershipProfileCreate,
@@ -30,7 +31,15 @@ export type {
 export type { Membership, MembershipCreate, MembershipSort, MembershipUpdate } from './resources/memberships'
 export type { Organization, OrganizationCreate, OrganizationSort, OrganizationUpdate } from './resources/organizations'
 export type { Permission, PermissionCreate, PermissionSort, PermissionUpdate } from './resources/permissions'
+export type { Plan, PlanSort } from './resources/plans'
 export type { Role, RoleCreate, RoleSort, RoleUpdate } from './resources/roles'
+export type {
+  SubscriptionChange,
+  SubscriptionChangeCreate,
+  SubscriptionChangeSort,
+} from './resources/subscription_changes'
+export type { SubscriptionUser, SubscriptionUserCreate, SubscriptionUserSort } from './resources/subscription_users'
+export type { Subscription, SubscriptionCreate, SubscriptionSort, SubscriptionUpdate } from './resources/subscriptions'
 export type { User, UserSort, UserUpdate } from './resources/users'
 export type { Version, VersionSort } from './resources/versions'
 // ##__MODEL_TYPES_STOP__##

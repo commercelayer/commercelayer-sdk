@@ -20,7 +20,7 @@ import {
   randomValue,
   TestData,
 } from '../../test/common'
-import { organizations } from '../api'
+import { organizations, subscriptions } from '../api'
 import type { Organization } from '../model'
 
 let cl: CommerceLayerProvisioningBaseClient
@@ -37,6 +37,7 @@ describe('Organizations resource', () => {
   test(resourceType + '.create', async () => {
     const createAttributes = {
       name: randomValue('string', 'name'),
+      subscription: subscriptions.relationship(TestData.id),
     }
 
     const attributes = { ...createAttributes, reference: TestData.reference }
@@ -183,6 +184,25 @@ describe('Organizations resource', () => {
     expect(organizations.type()).toBe(resourceType)
   })
   /* spec.instance stop */
+
+  /* relationship.subscription start */
+  test(resourceType + '.subscription', async () => {
+    const id = TestData.id
+    const params = { fields: { subscriptions: CommonData.paramsFields } }
+
+    const _intId = cl.addRequestInterceptor((request) => {
+      expect(request.options.method).toBe('GET')
+      checkCommon(request, resourcePath, id, currentAccessToken, 'subscription')
+      checkCommonParams(request, params)
+      return interceptRequest()
+    })
+
+    await organizations
+      .subscription(id, params, CommonData.options)
+      .catch(handleError)
+      .finally(() => cl.removeInterceptor('request'))
+  })
+  /* relationship.subscription stop */
 
   /* relationship.memberships start */
   test(resourceType + '.memberships', async () => {

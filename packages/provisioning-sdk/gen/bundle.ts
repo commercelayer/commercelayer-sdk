@@ -11,11 +11,16 @@ class CommerceLayerProvisioningClient extends CommerceLayerProvisioningBaseClien
   #api_credentials?: api.ApiCredentials
   #application_memberships?: api.ApplicationMemberships
   #identity_providers?: api.IdentityProviders
+  #invoices?: api.Invoices
   #memberships?: api.Memberships
   #membership_profiles?: api.MembershipProfiles
   #organizations?: api.Organizations
   #permissions?: api.Permissions
+  #plans?: api.Plans
   #roles?: api.Roles
+  #subscriptions?: api.Subscriptions
+  #subscription_changes?: api.SubscriptionChanges
+  #subscription_users?: api.SubscriptionUsers
   #user?: api.Users
   #versions?: api.Versions
   // ##__CL_RESOURCES_DEF_STOP__##
@@ -57,6 +62,9 @@ class CommerceLayerProvisioningClient extends CommerceLayerProvisioningBaseClien
   get identity_providers(): api.IdentityProviders {
     return this.#identity_providers || (this.#identity_providers = api.identity_providers.withAdapter(this.adapter))
   }
+  get invoices(): api.Invoices {
+    return this.#invoices || (this.#invoices = api.invoices.withAdapter(this.adapter))
+  }
   get memberships(): api.Memberships {
     return this.#memberships || (this.#memberships = api.memberships.withAdapter(this.adapter))
   }
@@ -69,8 +77,22 @@ class CommerceLayerProvisioningClient extends CommerceLayerProvisioningBaseClien
   get permissions(): api.Permissions {
     return this.#permissions || (this.#permissions = api.permissions.withAdapter(this.adapter))
   }
+  get plans(): api.Plans {
+    return this.#plans || (this.#plans = api.plans.withAdapter(this.adapter))
+  }
   get roles(): api.Roles {
     return this.#roles || (this.#roles = api.roles.withAdapter(this.adapter))
+  }
+  get subscriptions(): api.Subscriptions {
+    return this.#subscriptions || (this.#subscriptions = api.subscriptions.withAdapter(this.adapter))
+  }
+  get subscription_changes(): api.SubscriptionChanges {
+    return (
+      this.#subscription_changes || (this.#subscription_changes = api.subscription_changes.withAdapter(this.adapter))
+    )
+  }
+  get subscription_users(): api.SubscriptionUsers {
+    return this.#subscription_users || (this.#subscription_users = api.subscription_users.withAdapter(this.adapter))
   }
   get user(): api.Users {
     return this.#user || (this.#user = api.user.withAdapter(this.adapter))
